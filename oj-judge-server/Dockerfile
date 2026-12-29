@@ -1,3 +1,4 @@
+# 后端多阶段构建镜像。作者：jacobzp
 FROM maven:3.9-eclipse-temurin-21 AS build
 ARG MODULE_NAME
 WORKDIR /workspace
@@ -16,7 +17,7 @@ COPY oj-judge-sandbox oj-judge-sandbox
 RUN mvn -B -pl "${MODULE_NAME}" -am -DskipTests package \
     && cp "${MODULE_NAME}/target/${MODULE_NAME}-0.1.0-SNAPSHOT.jar" /workspace/app.jar
 
-# eclipse-temurin JRE images do not reliably ship curl; install it for Compose healthchecks.
+# eclipse-temurin 的 JRE 镜像不一定自带 curl；安装后供 Compose 健康检查使用。
 FROM eclipse-temurin:21-jre
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \

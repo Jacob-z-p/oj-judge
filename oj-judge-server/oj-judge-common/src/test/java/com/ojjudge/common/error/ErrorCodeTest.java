@@ -5,6 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link ErrorCode} 与 {@link BizException} 的单元测试。
+ *
+ * @author jacobzp
+ */
 class ErrorCodeTest {
 
   @Test

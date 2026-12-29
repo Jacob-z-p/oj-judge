@@ -1,12 +1,12 @@
 package com.ojjudge.sandbox.api;
 
 /**
- * P0 health payload. Intentionally not wrapped in {@code Result} so Compose and host probes can
- * read {@code status} at the JSON root.
+ * P0 健康检查载荷。刻意不包在 {@code Result} 中，以便 Compose 与宿主机探测直接读取 JSON 根上的 {@code status}。
  *
- * @param status process liveness, P0 always {@code UP}
- * @param service fixed service name {@code oj-judge-sandbox}
- * @param docker Docker Engine probe result; P0 is {@code NOT_CHECKED}
+ * @param status 进程存活状态，P0 固定为 {@code UP}
+ * @param service 固定服务名 {@code oj-judge-sandbox}
+ * @param docker Docker Engine 探测结果；P0 为 {@code NOT_CHECKED}
+ * @author jacobzp
  */
 public record SandboxHealthResponse(String status, String service, String docker) {
 

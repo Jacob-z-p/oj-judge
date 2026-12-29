@@ -1,3 +1,8 @@
+/**
+ * 前端路由。P0 只注册首页，业务路由仅在注释中预留。
+ *
+ * @author jacobzp
+ */
 import { createRouter, createWebHistory } from 'vue-router'
 import DefaultLayout from '../layouts/DefaultLayout.vue'
 import HomeView from '../views/HomeView.vue'

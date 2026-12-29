@@ -1,3 +1,8 @@
+/**
+ * 应用级 Pinia 状态，记录最近一次 Ping 成功时间。
+ *
+ * @author jacobzp
+ */
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 

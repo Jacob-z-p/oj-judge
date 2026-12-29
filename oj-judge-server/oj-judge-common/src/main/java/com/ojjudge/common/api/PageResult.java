@@ -3,9 +3,10 @@ package com.ojjudge.common.api;
 import java.util.List;
 
 /**
- * Pagination payload placed in {@link Result#getData()}. P0 provides the shell for P1 reuse.
+ * 放入 {@link Result#getData()} 的分页载荷。P0 提供空壳，供 P1 复用。
  *
- * @param <T> item type
+ * @param <T> 列表元素类型
+ * @author jacobzp
  */
 public class PageResult<T> {
 

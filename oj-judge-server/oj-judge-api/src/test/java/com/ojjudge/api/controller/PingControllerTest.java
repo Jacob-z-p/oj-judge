@@ -11,6 +11,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
+/**
+ * {@link PingController} 的 Web 层测试：校验统一成功信封。
+ *
+ * @author jacobzp
+ */
 @WebMvcTest(PingController.class)
 @Import(SecurityConfig.class)
 class PingControllerTest {

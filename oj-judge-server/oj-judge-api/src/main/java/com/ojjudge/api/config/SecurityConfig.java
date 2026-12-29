@@ -7,8 +7,9 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * P0 security: no JWT. Docs, health, and {@code /api/**} are all {@code permitAll}. P1 will tighten
- * this chain.
+ * P0 安全配置：不启用 JWT。文档、健康检查以及 {@code /api/**} 全部 {@code permitAll}。P1 将收紧该过滤链。
+ *
+ * @author jacobzp
  */
 @Configuration
 public class SecurityConfig {

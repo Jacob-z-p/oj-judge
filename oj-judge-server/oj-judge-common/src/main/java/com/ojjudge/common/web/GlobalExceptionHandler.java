@@ -14,7 +14,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** Maps exceptions to the unified {@link Result} envelope. */
+/**
+ * 将异常映射为统一的 {@link Result} 信封。
+ *
+ * @author jacobzp
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

@@ -1,3 +1,8 @@
+/**
+ * 前端入口：创建 Vue 应用并挂载 Pinia、路由与 Element Plus。
+ *
+ * @author jacobzp
+ */
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'

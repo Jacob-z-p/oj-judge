@@ -1,3 +1,7 @@
+<!--
+  首页探测：进入后请求 GET /api/ping 并展示结果。
+  @author jacobzp
+-->
 <script setup lang="ts">
 import axios from 'axios'
 import { onMounted, ref } from 'vue'

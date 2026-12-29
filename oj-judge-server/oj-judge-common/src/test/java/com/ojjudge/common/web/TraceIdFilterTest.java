@@ -13,6 +13,11 @@ import org.slf4j.MDC;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
+/**
+ * {@link TraceIdFilter} 的单元测试：校验生成、透传与清理 TraceId。
+ *
+ * @author jacobzp
+ */
 class TraceIdFilterTest {
 
   private final TraceIdFilter filter = new TraceIdFilter();

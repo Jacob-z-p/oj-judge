@@ -1,3 +1,4 @@
-# P0 reads INTERNAL_TOKEN for later Worker -> Sandbox calls. No request validation yet.
+# 作者：jacobzp
+# P0 读取 INTERNAL_TOKEN，供后续 Worker 调用 Sandbox 使用。当前不做请求校验。
 internal:
   token: ${INTERNAL_TOKEN:CHANGE_ME_IN_ENV}

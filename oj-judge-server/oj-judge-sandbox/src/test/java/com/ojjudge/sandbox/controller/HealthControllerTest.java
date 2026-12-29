@@ -11,6 +11,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
+/**
+ * {@link HealthController} 的集成测试：校验 P0 健康响应字段与 TraceId 响应头。
+ *
+ * @author jacobzp
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 class HealthControllerTest {

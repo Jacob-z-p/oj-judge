@@ -1,4 +1,8 @@
 package com.ojjudge.api.controller;
 
-/** Payload of {@code GET /api/ping}. */
+/**
+ * {@code GET /api/ping} 的响应载荷。
+ *
+ * @author jacobzp
+ */
 public record PingResponse(String service, String profile, String time) {}

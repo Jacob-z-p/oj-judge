@@ -10,6 +10,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 健康探测接口，返回统一信封中的服务名、激活配置与时间。
+ *
+ * @author jacobzp
+ */
 @RestController
 @RequestMapping("/api")
 @Tag(name = "System")

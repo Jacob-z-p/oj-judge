@@ -12,11 +12,11 @@ import org.springframework.core.Ordered;
 import org.springframework.web.servlet.DispatcherServlet;
 
 /**
- * Registers common web beans so api / worker / sandbox pick them up without scanning {@code
- * com.ojjudge.common}.
+ * 注册公共 Web Bean，使 api / worker / sandbox 无需扫描 {@code com.ojjudge.common} 即可装配。
  *
- * <p>{@link TraceIdFilter} is registered only through {@link FilterRegistrationBean} to avoid
- * double registration as a raw {@code Filter} bean.
+ * <p>{@link TraceIdFilter} 仅通过 {@link FilterRegistrationBean} 注册，避免再作为普通 {@code Filter} Bean 被重复注册。
+ *
+ * @author jacobzp
  */
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)

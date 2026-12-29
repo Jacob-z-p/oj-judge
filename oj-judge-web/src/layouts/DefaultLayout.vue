@@ -1,3 +1,7 @@
+<!--
+  默认布局：顶栏品牌名与主内容区。
+  @author jacobzp
+-->
 <template>
   <el-container class="layout">
     <el-header class="layout-header">

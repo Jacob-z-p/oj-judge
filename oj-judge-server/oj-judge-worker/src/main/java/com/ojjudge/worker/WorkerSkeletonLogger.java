@@ -6,7 +6,11 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/** Prints the P0 skeleton banner after the context is ready. */
+/**
+ * 上下文就绪后打印 P0 骨架启动日志。
+ *
+ * @author jacobzp
+ */
 @Component
 public class WorkerSkeletonLogger implements ApplicationRunner {
 

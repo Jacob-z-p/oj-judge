@@ -1,4 +1,6 @@
-# Logs
+# 前端工程忽略规则。作者：jacobzp
+
+# 日志
 logs
 *.log
 npm-debug.log*
@@ -12,7 +14,7 @@ dist
 dist-ssr
 *.local
 
-# Editor directories and files
+# 编辑器目录与文件
 .vscode/*
 !.vscode/extensions.json
 .idea

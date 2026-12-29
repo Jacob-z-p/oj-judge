@@ -5,6 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link DefaultSecretWarning} 占位密钥识别逻辑的单元测试。
+ *
+ * @author jacobzp
+ */
 class DefaultSecretWarningTest {
 
   @Test

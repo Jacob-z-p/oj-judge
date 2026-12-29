@@ -6,6 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import com.ojjudge.common.error.ErrorCode;
 import org.junit.jupiter.api.Test;
 
+/**
+ * {@link Result} 工厂方法与统一信封的单元测试。
+ *
+ * @author jacobzp
+ */
 class ResultTest {
 
   @Test

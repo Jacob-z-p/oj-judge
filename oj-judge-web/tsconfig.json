@@ -1,4 +1,5 @@
 {
+  // 前端 TypeScript 工程引用入口。作者：jacobzp
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

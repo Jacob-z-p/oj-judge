@@ -1,3 +1,4 @@
+# Worker 进程基础配置。作者：jacobzp
 spring:
   application:
     name: oj-judge-worker

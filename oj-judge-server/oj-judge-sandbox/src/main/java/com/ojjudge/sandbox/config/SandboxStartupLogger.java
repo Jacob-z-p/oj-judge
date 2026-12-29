@@ -6,7 +6,11 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/** Logs P0 skeleton status and warns when the reserved internal token is still the default. */
+/**
+ * 记录 P0 骨架状态；当预留的内部令牌仍为默认值时打印警告。
+ *
+ * @author jacobzp
+ */
 @Component
 public class SandboxStartupLogger implements ApplicationRunner {
 

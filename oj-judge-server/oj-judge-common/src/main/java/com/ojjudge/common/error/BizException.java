@@ -1,6 +1,10 @@
 package com.ojjudge.common.error;
 
-/** Business exception carrying an {@link ErrorCode} and an optional override message. */
+/**
+ * 携带 {@link ErrorCode} 以及可选覆盖文案的业务异常。
+ *
+ * @author jacobzp
+ */
 public class BizException extends RuntimeException {
 
   private final ErrorCode errorCode;

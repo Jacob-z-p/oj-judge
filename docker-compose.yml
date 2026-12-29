@@ -1,7 +1,8 @@
+# 作者：jacobzp
 name: oj-judge
 
-# P0: MySQL, Redis, API, Worker, Sandbox.
-# Frontend stays on pnpm dev. Nginx is out of P0.
+# P0：MySQL、Redis、API、Worker、Sandbox。
+# 前端仍使用 pnpm dev。Nginx 不在 P0 范围内。
 
 services:
   mysql:
@@ -16,7 +17,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-      # Host publish port. Container still listens on 3306. Override when local MySQL already uses 3306.
+      # 宿主机映射端口。容器内仍监听 3306。本机 MySQL 已占用 3306 时可覆盖。
       - "${MYSQL_PUBLISH_PORT:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
@@ -107,7 +108,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       WORKER_PORT: 8081
-      # Spring Boot binds SERVER_PORT to server.port; override the shared .env value 8080.
+      # Spring Boot 会把 SERVER_PORT 绑定到 server.port；覆盖 .env 中共用的 8080。
       SERVER_PORT: 8081
       SANDBOX_BASE_URL: http://sandbox:8090
     ports:
@@ -136,7 +137,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: sandbox
       SANDBOX_PORT: 8090
-      # Spring Boot binds SERVER_PORT to server.port; override the shared .env value 8080.
+      # Spring Boot 会把 SERVER_PORT 绑定到 server.port；覆盖 .env 中共用的 8080。
       SERVER_PORT: 8090
     ports:
       - "${SANDBOX_PUBLISH_PORT:-8090}:8090"

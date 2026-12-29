@@ -1,6 +1,10 @@
 package com.ojjudge.common.error;
 
-/** Complete error-code table from baseline §7.10. HTTP status is the suggested mapping. */
+/**
+ * 基线第 7.10 节的完整错误码表。HTTP 状态码为建议映射。
+ *
+ * @author jacobzp
+ */
 public enum ErrorCode {
   SUCCESS(0, "成功", 200),
   BAD_REQUEST(40000, "参数错误", 400),

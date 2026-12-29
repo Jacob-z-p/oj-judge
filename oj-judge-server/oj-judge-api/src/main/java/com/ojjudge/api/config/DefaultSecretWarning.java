@@ -7,7 +7,11 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/** Warns when placeholder secrets are still in use. Does not block startup. */
+/**
+ * 当仍在使用占位密钥时打印警告。不阻止启动。
+ *
+ * @author jacobzp
+ */
 @Component
 public class DefaultSecretWarning implements ApplicationRunner {
 

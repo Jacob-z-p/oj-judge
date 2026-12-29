@@ -1,10 +1,11 @@
+# Sandbox 进程基础配置。作者：jacobzp
 spring:
   application:
     name: oj-judge-sandbox
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:sandbox}
 
-# Dedicated port env so a shared SERVER_PORT=8080 from .env cannot steal 8090.
+# 使用独立端口环境变量，避免 .env 中共用的 SERVER_PORT=8080 占用 8090。
 server:
   port: ${SANDBOX_PORT:8090}
 

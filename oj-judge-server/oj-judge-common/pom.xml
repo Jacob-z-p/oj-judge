@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  公共模块：统一响应、错误码、TraceId 过滤器与全局异常处理。
+  作者：jacobzp
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -16,7 +20,7 @@
   <description>Shared contracts: Result, error codes, TraceId filter, and global exception handling.</description>
 
   <dependencies>
-    <!-- Minimal Web stack for TraceIdFilter and GlobalExceptionHandler; no embedded Tomcat. -->
+    <!-- TraceIdFilter 与 GlobalExceptionHandler 所需的最小 Web 栈；不含内嵌 Tomcat。 -->
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-webmvc</artifactId>

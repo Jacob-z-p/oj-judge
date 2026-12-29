@@ -3,9 +3,10 @@ package com.ojjudge.common.api;
 import com.ojjudge.common.error.ErrorCode;
 
 /**
- * Unified API envelope. {@code code == 0} means success.
+ * 统一 API 响应信封。{@code code == 0} 表示成功。
  *
- * @param <T> payload type
+ * @param <T> 载荷类型
+ * @author jacobzp
  */
 public class Result<T> {
 

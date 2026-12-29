@@ -1,13 +1,15 @@
-# Local agent instructions — never commit or push
+# 仓库忽略规则。作者：jacobzp
+
+# 本地智能体说明 — 禁止提交或推送
 AGENTS.md
 
-# Secrets and local env
+# 密钥与本地环境
 .env
 .env.local
 .env.*.local
 !.env.example
 
-# Maven / Java
+# Maven 与 Java 构建产物
 target/
 **/target/
 *.class
@@ -17,13 +19,13 @@ target/
 hs_err_pid*
 replay_pid*
 
-# Frontend
+# 前端
 node_modules/
 dist/
 .pnpm-store/
 *.tsbuildinfo
 
-# IDE
+# 编辑器与 IDE
 .idea/
 *.iml
 *.ipr
@@ -35,23 +37,23 @@ dist/
 *.swo
 *~
 
-# Logs
+# 日志
 logs/
 *.log
 npm-debug.log*
 pnpm-debug.log*
 
-# Local Spring overrides
+# 本地 Spring 覆盖配置
 application-local.yml
 **/application-local.yml
 application-local.yaml
 **/application-local.yaml
 
-# OS
+# 操作系统
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# Test / coverage
+# 测试 / 覆盖率
 .nyc_output/
 coverage/

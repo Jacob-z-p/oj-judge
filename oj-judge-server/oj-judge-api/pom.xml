@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  对外 REST API 进程：Ping、OpenAPI、Flyway 基线与健康检查。
+  作者：jacobzp
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -49,7 +53,7 @@
       <artifactId>mysql-connector-j</artifactId>
       <scope>runtime</scope>
     </dependency>
-    <!-- Boot 4: Flyway auto-configuration lives in spring-boot-starter-flyway, not flyway-core alone. -->
+    <!-- Boot 4：Flyway 自动配置位于 spring-boot-starter-flyway，不能只依赖 flyway-core。 -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-flyway</artifactId>

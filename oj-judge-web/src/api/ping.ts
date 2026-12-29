@@ -1,3 +1,8 @@
+/**
+ * Ping 接口封装与响应类型。
+ *
+ * @author jacobzp
+ */
 import http from './http'
 
 export interface ApiResult<T> {

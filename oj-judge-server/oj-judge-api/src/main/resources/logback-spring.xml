@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- API 日志：控制台输出并带上 traceId。作者：jacobzp -->
 <configuration>
   <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
   <property

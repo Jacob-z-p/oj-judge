@@ -1,3 +1,8 @@
+/**
+ * ESLint Flat 配置：JS / TypeScript / Vue 推荐规则。
+ *
+ * @author jacobzp
+ */
 import js from '@eslint/js'
 import eslintPluginVue from 'eslint-plugin-vue'
 import globals from 'globals'

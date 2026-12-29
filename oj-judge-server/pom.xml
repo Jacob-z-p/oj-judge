@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  oj-judge 后端多模块父工程。
+  作者：jacobzp
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -36,6 +40,8 @@
 
   <dependencyManagement>
     <dependencies>
+
+      <!-- MyBatis-Plus 依赖版本锁定 -->
       <dependency>
         <groupId>com.baomidou</groupId>
         <artifactId>mybatis-plus-bom</artifactId>
@@ -43,11 +49,14 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+
+      <!-- 自动化 API 文档 -->
       <dependency>
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
       </dependency>
+
       <dependency>
         <groupId>com.ojjudge</groupId>
         <artifactId>oj-judge-common</artifactId>

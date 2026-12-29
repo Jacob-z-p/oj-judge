@@ -10,8 +10,9 @@ import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Propagates {@code X-Trace-Id}. Generates a 32-char UUID (no hyphens) when the inbound header is
- * absent. Writes MDC key {@code traceId} and echoes the header on the response.
+ * 传递 {@code X-Trace-Id}。入站请求头缺失时生成 32 位无横线 UUID。写入 MDC 键 {@code traceId}，并在响应中回写该请求头。
+ *
+ * @author jacobzp
  */
 public class TraceIdFilter extends OncePerRequestFilter {
 
