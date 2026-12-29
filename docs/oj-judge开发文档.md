@@ -6,7 +6,7 @@
 | --- | --- |
 | 项目名称 | oj-judge |
 | 文档类型 | 从 0 立项的专业开发文档 |
-| 文档版本 | v1.5 |
+| 文档版本 | v1.6 |
 | 编写日期 | 2026-12-28 |
 | 目标读者 | 项目开发者、后续实现对照、简历与面试讲述 |
 | 目标岗位 | Java 后端 / 全栈 |
@@ -22,6 +22,7 @@
 | v1.3 | 2026-12-29 | 明确 Compose 覆盖容器内主机名；本机 `.env` 默认 localhost；后端运行镜像安装 curl 做健康检查 |
 | v1.4 | 2026-12-29 | 补充 Sandbox `GET /health` 的 P0 响应字段：`status`、`service`、`docker` |
 | v1.5 | 2026-12-29 | 统一开发缺省 `MYSQL_PASSWORD`；说明本机端口占用时可用宿主机映射变量，不改容器内端口约定 |
+| v1.6 | 2026-12-29 | 增加 P1 详细文档引用；补齐管理端题目详情、删除题目、修改密码接口，以及管理员引导环境变量 |
 
 ### 1.2 阅读说明
 
@@ -610,11 +611,12 @@ oj-judge/
   docs/
     oj-judge开发文档.md
     p0-工程骨架详细开发文档.md
+    p1-账号与题目详细开发文档.md
     api.md
     agents/
 ```
 
-智能体过程文档目录约定为 `docs/agents/p0/`。`AGENTS.md` 仅本地保留，不进入远程仓库，因此不列入上表。
+智能体过程文档目录约定为 `docs/agents/p0/`、`docs/agents/p1/`。`AGENTS.md` 仅本地保留，不进入远程仓库，因此不列入上表。
 
 模块职责：
 
@@ -957,10 +959,12 @@ erDiagram
 | GET | `/api/problems` | 否 | 公开题目分页 |
 | GET | `/api/problems/{id}` | 否 | 公开题目详情 |
 | GET | `/api/admin/problems` | 管理员 | 管理端题目分页 |
+| GET | `/api/admin/problems/{id}` | 管理员 | 管理端题目详情，含参考说明与全部用例 |
 | POST | `/api/admin/problems` | 管理员 | 创建题目 |
 | PUT | `/api/admin/problems/{id}` | 管理员 | 更新题目 |
 | POST | `/api/admin/problems/{id}/publish` | 管理员 | 发布 |
 | POST | `/api/admin/problems/{id}/archive` | 管理员 | 下架 |
+| DELETE | `/api/admin/problems/{id}` | 管理员 | 逻辑删除题目 |
 | PUT | `/api/admin/problems/{id}/cases` | 管理员 | 覆盖保存用例 |
 
 公开详情不返回隐藏用例和参考说明。`samples` 只包含 `sample = 1` 的用例。
@@ -1006,6 +1010,7 @@ erDiagram
 | GET | `/api/rankings` | 否 | 全站榜单 |
 | GET | `/api/users/{id}/profile` | 否 | 公开资料与统计 |
 | PATCH | `/api/users/me` | 是 | 修改个人资料 |
+| POST | `/api/users/me/password` | 是 | 修改当前用户密码 |
 | GET | `/api/admin/users` | 管理员 | 用户分页 |
 | PATCH | `/api/admin/users/{id}/status` | 管理员 | 启用或禁用 |
 
@@ -1220,7 +1225,8 @@ flowchart TD
 | --- | --- |
 | `MYSQL_HOST` / `MYSQL_PASSWORD` | 数据库连接。本地进程与 `.env.example` 使用 `localhost`，Compose 为 API / Worker 覆盖为 `mysql`。开发缺省密码与 `.env.example` 一致，为 `oj_password_change_me` |
 | `REDIS_HOST` / `REDIS_PASSWORD` | Redis 连接。本地进程与 `.env.example` 使用 `localhost`，Compose 为 API / Worker 覆盖为 `redis` |
-| `JWT_SECRET` | JWT 签名密钥 |
+| `JWT_SECRET` | JWT 签名密钥。HS256 要求 UTF-8 长度不少于 32 字节 |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 启动时若不存在则创建的管理员账号；已存在则不覆盖密码 |
 | `INTERNAL_TOKEN` | Worker 调用 Sandbox 的凭证 |
 | `SANDBOX_BASE_URL` | 沙箱地址 |
 | `JUDGE_CONCURRENCY` | Worker 并发数 |
@@ -1322,6 +1328,8 @@ flowchart TD
 
 ### 9.2 第 2 周：认证与用户
 
+实现级任务分解、JWT 过滤链、接口契约与第 2 周验收见 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md)。
+
 **目标**：完成账号体系和权限底座。
 
 任务：
@@ -1339,11 +1347,13 @@ flowchart TD
 
 验收：
 
-- 未登录访问提交接口返回 401
+- 未登录访问需登录接口返回 401。P1 以 `GET /api/auth/me` 验收；提交接口放到 P2
 - 普通用户访问管理接口返回 403
 - 禁用用户无法继续访问需登录接口
 
 ### 9.3 第 3 周：题目领域与管理端
+
+实现细节见 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md)。
 
 **目标**：管理员可以完整维护一道题。
 
@@ -1366,6 +1376,8 @@ flowchart TD
 - 普通详情接口不包含隐藏用例
 
 ### 9.4 第 4 周：做题页与前端主路径
+
+实现细节见 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md)。P1 做题页只完成看题与编辑；真正提交放到 P2。
 
 **目标**：用户可以在浏览器中完成看题和编辑代码。
 
@@ -1766,4 +1778,4 @@ flowchart LR
 
 ### 13.4 文档维护
 
-实现过程中若接口、表结构或 verdict 规则发生变化，先改本文再改代码。里程碑验收以本文第 2.4 节、第 9 章和第 10 章为准。P0 实现细节以同目录 [p0-工程骨架详细开发文档.md](p0-工程骨架详细开发文档.md) 为准。智能体过程文档目录约定为 `docs/agents/p0/`。
+实现过程中若接口、表结构或 verdict 规则发生变化，先改本文再改代码。里程碑验收以本文第 2.4 节、第 9 章和第 10 章为准。P0 实现细节以同目录 [p0-工程骨架详细开发文档.md](p0-工程骨架详细开发文档.md) 为准。P1 实现细节以同目录 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md) 为准。智能体过程文档目录约定为 `docs/agents/p0/`、`docs/agents/p1/`。

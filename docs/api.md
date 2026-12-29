@@ -1,6 +1,6 @@
 # API
 
-随 OpenAPI 生成。P0 完成后以运行中的接口文档为准：
+随 OpenAPI 生成。P0 完成后以运行中的接口文档为准。P1 账号与题目的接口契约见 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md)；这些业务接口尚未实现，下文仍只记录当前可调用的探测接口。
 
 - OpenAPI JSON：`http://localhost:8080/v3/api-docs`
 - Swagger UI：`http://localhost:8080/swagger-ui.html`
