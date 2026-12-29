@@ -13,15 +13,39 @@ import java.time.LocalDateTime;
 @TableName("problem_case")
 public class ProblemCaseEntity {
 
+    /**
+     * 主键，雪花ID
+     */
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
+    /**
+     * 题目ID
+     */
     private Long problemId;
+    /**
+     * 用例序号，从1起
+     */
     private Integer seq;
+    /**
+     * 输出
+     */
     private String inputData;
+    /**
+     * 期望输出
+     */
     private String outputData;
+    /**
+     * 是否样例：0 隐藏用例，1 公开样例
+     */
     private Integer sample;
+    /**
+     * 预留分值
+     */
     private Integer score;
+    /**
+     * 创建时间
+     */
     private LocalDateTime createdAt;
 
     public Long getId() {
