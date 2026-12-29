@@ -13,5 +13,36 @@
   <artifactId>oj-judge-common</artifactId>
   <packaging>jar</packaging>
   <name>oj-judge-common</name>
-  <description>Shared contracts, error codes, and web utilities. A0 empty shell; A1 implements Result and related types.</description>
+  <description>Shared contracts: Result, error codes, TraceId filter, and global exception handling.</description>
+
+  <dependencies>
+    <!-- Minimal Web stack for TraceIdFilter and GlobalExceptionHandler; no embedded Tomcat. -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.validation</groupId>
+      <artifactId>jakarta.validation-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-autoconfigure</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
 </project>

@@ -6,7 +6,7 @@
 | --- | --- |
 | 项目名称 | oj-judge |
 | 文档类型 | 从 0 立项的专业开发文档 |
-| 文档版本 | v1.1 |
+| 文档版本 | v1.2 |
 | 编写日期 | 2026-12-28 |
 | 目标读者 | 项目开发者、后续实现对照、简历与面试讲述 |
 | 目标岗位 | Java 后端 / 全栈 |
@@ -18,6 +18,7 @@
 | --- | --- | --- |
 | v1.0 | 2026-12-28 | 完成需求、调研、选型、架构、详细设计、周期、计划、验收、风险与简历包装附录 |
 | v1.1 | 2026-12-29 | 修正文档路径、P0 Compose 范围、Worker 端口、目录树、CI 阶段、Sandbox 验收端口与智能体文档目录约定 |
+| v1.2 | 2026-12-29 | 补充统一响应成功文案、分页 `PageResult` 字段，以及 TraceId 使用无横线 UUID |
 
 ### 1.2 阅读说明
 
@@ -401,7 +402,7 @@ oj-judge 第一期采用：
 | 部署 | Docker Compose | Compose V2 |
 | 反向代理 | Nginx | 当前稳定版 |
 
-说明：立项讨论中曾以 Spring Boot 3 作为从 2.7 升级的参照。截至 2026 年 12 月，Spring Boot 3.5 已结束开源支持，当前开源支持线为 4.2.x，且官方提供 Java 17 到 27 的兼容范围。因此最终基线定为 Spring Boot 4.2.1 + Java 21。MyBatis-Plus 从 3.5.13 起提供 Boot 4 专用 starter；JSON 字段映射使用 `Jackson3TypeHandler`。
+说明：立项讨论中曾以 Spring Boot 3 作为从 2.7 升级的参照。截至 2026 年 12 月，Spring Boot 3.5 已结束开源支持，当前开源支持线为 4.2.x，且官方提供 Java 17 到 27 的兼容范围。因此最终基线定为 Spring Boot 4.2.1 + Java 21。MyBatis-Plus 从 3.5.13 起提供 Boot 4 专用 starter；JSON 字段映射使用 `Jackson3TypeHandler`。Servlet MVC 启动器使用 `spring-boot-starter-webmvc`（Boot 4 中 `spring-boot-starter-web` 已弃用）。
 
 ### 5.3 后端选型
 
@@ -900,7 +901,20 @@ erDiagram
 }
 ```
 
-业务错误使用非 0 `code`，HTTP 状态码与错误类型对应：400 参数错误、401 未登录、403 无权限、404 不存在、429 限流、500 系统错误。
+成功时 `code = 0`，`message` 固定为 `ok`。业务错误使用非 0 `code`，HTTP 状态码与错误类型对应：400 参数错误、401 未登录、403 无权限、404 不存在、429 限流、500 系统错误。完整错误码见第 7.10 节。
+
+分页接口的 `data` 使用：
+
+```json
+{
+  "list": [],
+  "total": 0,
+  "page": 1,
+  "pageSize": 20
+}
+```
+
+请求链路追踪使用响应头 `X-Trace-Id`。入站缺失该头时，服务端生成无横线 UUID（32 位）。
 
 #### 7.4.1 认证
 
