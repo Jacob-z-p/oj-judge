@@ -2,6 +2,8 @@ package com.ojjudge.api.dto;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
 
 /**
  * 管理端题目列表项。含状态与更新时间，不展开用例。
@@ -9,7 +11,7 @@ import java.util.List;
  * @author jacobzp
  */
 public record AdminProblemListItem(
-    Long id,
+    @JsonSerialize(using = ToStringSerializer.class) Long id,
     String title,
     String slug,
     String difficulty,
@@ -17,6 +19,6 @@ public record AdminProblemListItem(
     String status,
     Integer submitCount,
     Integer acceptCount,
-    Long createdBy,
+    @JsonSerialize(using = ToStringSerializer.class) Long createdBy,
     LocalDateTime createdAt,
     LocalDateTime updatedAt) {}

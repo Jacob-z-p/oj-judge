@@ -21,7 +21,7 @@ export interface ProblemListQuery {
 }
 
 export interface ProblemListItem {
-  id: number | string
+  id: string
   title: string
   difficulty: ProblemDifficulty | string
   tags: string[]
@@ -37,7 +37,7 @@ export interface ProblemSample {
 }
 
 export interface ProblemPublicDetail {
-  id: number | string
+  id: string
   title: string
   slug?: string | null
   difficulty: ProblemDifficulty | string

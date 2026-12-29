@@ -11,6 +11,7 @@ import axios, {
 import { ElMessage } from 'element-plus'
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '../auth/storage'
 import { ApiError, isApiResult, readResultCode } from './error'
+import { preserveLongIdTransform } from './json'
 import type { ApiResult, TokenPayload } from './types'
 
 declare module 'axios' {
@@ -24,12 +25,14 @@ const AUTH_SKIP_REFRESH_PATHS = ['/api/auth/login', '/api/auth/register', '/api/
 const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 10000,
+  transformResponse: [preserveLongIdTransform],
 })
 
 /** 刷新专用实例，避免进入 401 再刷新循环。 */
 const refreshClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 10000,
+  transformResponse: [preserveLongIdTransform],
 })
 
 let refreshPromise: Promise<string> | null = null

@@ -1,6 +1,8 @@
 package com.ojjudge.api.dto;
 
 import java.time.LocalDateTime;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
 
 /**
  * 管理端用户列表项。不含密码哈希。
@@ -9,6 +11,7 @@ import java.time.LocalDateTime;
  */
 public class AdminUserItemResponse {
 
+  @JsonSerialize(using = ToStringSerializer.class)
   private Long id;
   private String username;
   private String nickname;

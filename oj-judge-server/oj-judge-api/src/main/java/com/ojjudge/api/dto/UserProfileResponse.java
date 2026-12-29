@@ -1,5 +1,8 @@
 package com.ojjudge.api.dto;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 当前用户资料。不含密码哈希。
  *
@@ -7,6 +10,7 @@ package com.ojjudge.api.dto;
  */
 public class UserProfileResponse {
 
+  @JsonSerialize(using = ToStringSerializer.class)
   private Long id;
   private String username;
   private String nickname;

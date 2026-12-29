@@ -1,5 +1,8 @@
 package com.ojjudge.api.dto;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 注册成功响应。注册后不自动登录。
  *
@@ -7,6 +10,7 @@ package com.ojjudge.api.dto;
  */
 public class RegisterResponse {
 
+  @JsonSerialize(using = ToStringSerializer.class)
   private Long id;
   private String username;
   private String nickname;

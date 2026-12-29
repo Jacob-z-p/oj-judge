@@ -23,9 +23,9 @@ export type UserRole = 'user' | 'admin'
 
 export type UserStatus = 'active' | 'banned'
 
-/** 登录态中的当前用户。不含密码哈希。 */
+/** 登录态中的当前用户。不含密码哈希。雪花 ID 按字符串保存。 */
 export interface AuthUser {
-  id: number
+  id: string
   username: string
   nickname: string
   bio?: string
@@ -45,7 +45,7 @@ export interface TokenPayload {
 
 /** 注册成功 data。注册后不自动登录。 */
 export interface RegisterResult {
-  id: number
+  id: string
   username: string
   nickname: string
   role: UserRole
@@ -53,7 +53,7 @@ export interface RegisterResult {
 
 /** 公开资料。不含 role、status。 */
 export interface PublicProfile {
-  id: number
+  id: string
   username: string
   nickname: string
   bio: string

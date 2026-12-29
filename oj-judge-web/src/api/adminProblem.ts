@@ -21,7 +21,7 @@ export interface AdminProblemListQuery {
 }
 
 export interface AdminProblemListItem {
-  id: number | string
+  id: string
   title: string
   difficulty: ProblemDifficulty | string
   tags: string[]
@@ -33,7 +33,7 @@ export interface AdminProblemListItem {
 }
 
 export interface AdminProblemCase {
-  id?: number | string
+  id?: string
   seq: number
   inputData: string
   outputData: string
@@ -42,7 +42,7 @@ export interface AdminProblemCase {
 }
 
 export interface AdminProblemDetail {
-  id: number | string
+  id: string
   title: string
   slug?: string | null
   difficulty: ProblemDifficulty | string
@@ -56,7 +56,7 @@ export interface AdminProblemDetail {
   memoryLimitKb: number
   languages: Array<ProblemLanguage | string>
   status: ProblemStatus | string
-  createdBy?: number | string
+  createdBy?: string
   createdAt?: string
   updatedAt?: string
   cases: AdminProblemCase[]
@@ -77,7 +77,7 @@ export interface AdminProblemWriteRequest {
 }
 
 export interface AdminProblemCreateResult {
-  id: number | string
+  id: string
 }
 
 export async function fetchAdminProblemList(

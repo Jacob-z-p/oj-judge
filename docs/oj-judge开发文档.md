@@ -6,7 +6,7 @@
 | --- | --- |
 | 项目名称 | oj-judge |
 | 文档类型 | 从 0 立项的专业开发文档 |
-| 文档版本 | v1.6 |
+| 文档版本 | v1.8 |
 | 编写日期 | 2026-12-28 |
 | 目标读者 | 项目开发者、后续实现对照、简历与面试讲述 |
 | 目标岗位 | Java 后端 / 全栈 |
@@ -23,6 +23,8 @@
 | v1.4 | 2026-12-29 | 补充 Sandbox `GET /health` 的 P0 响应字段：`status`、`service`、`docker` |
 | v1.5 | 2026-12-29 | 统一开发缺省 `MYSQL_PASSWORD`；说明本机端口占用时可用宿主机映射变量，不改容器内端口约定 |
 | v1.6 | 2026-12-29 | 增加 P1 详细文档引用；补齐管理端题目详情、删除题目、修改密码接口，以及管理员引导环境变量 |
+| v1.7 | 2026-12-29 | 补齐 P1 前端路由：`/` 重定向到题目列表，管理端创建页使用 `/admin/problems/new` |
+| v1.8 | 2026-12-29 | 明确对外 JSON 中的雪花 ID 以字符串返回，避免 JavaScript 精度丢失 |
 
 ### 1.2 阅读说明
 
@@ -769,7 +771,7 @@ Sandbox 需要访问 Docker Engine。Compose 中通过挂载 Docker Socket 实�
 
 ### 7.3 数据库设计
 
-数据库名：`oj_judge`。字符集：`utf8mb4`。引擎：InnoDB。主键统一使用 `BIGINT` 雪花 ID 或号段 ID，避免暴露自增规模。时间字段使用 `DATETIME(3)`。
+数据库名：`oj_judge`。字符集：`utf8mb4`。引擎：InnoDB。主键统一使用 `BIGINT` 雪花 ID 或号段 ID，避免暴露自增规模。时间字段使用 `DATETIME(3)`。雪花 ID 超出 JavaScript 安全整数，对外 JSON 中的主键与 `createdBy` 以字符串返回，前端按字符串处理。
 
 #### 7.3.1 `user`
 
@@ -943,7 +945,7 @@ erDiagram
     "refreshToken": "...",
     "expiresIn": 1800,
     "user": {
-      "id": 1001,
+      "id": "1001",
       "username": "alice",
       "nickname": "Alice",
       "role": "user"
@@ -1185,6 +1187,7 @@ flowchart TD
 
 | 页面 | 路由 | 权限 |
 | --- | --- | --- |
+| 首页 | `/` | 公开。P1 起重定向到 `/problems` |
 | 题目列表 | `/problems` | 公开 |
 | 题目详情 / 做题 | `/problems/:id` | 公开浏览，提交需登录 |
 | 提交记录 | `/submissions` | 登录 |
@@ -1195,6 +1198,7 @@ flowchart TD
 | 个人中心 | `/profile` | 登录 |
 | 管理首页 | `/admin` | 管理员 |
 | 题目管理 | `/admin/problems` | 管理员 |
+| 题目创建 | `/admin/problems/new` | 管理员。P1 实现补充，须注册在 `/admin/problems/:id` 之前 |
 | 题目编辑 | `/admin/problems/:id` | 管理员 |
 | 用户管理 | `/admin/users` | 管理员 |
 | 无权限 | `/forbidden` | 公开 |

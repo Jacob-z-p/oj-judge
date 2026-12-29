@@ -16,7 +16,7 @@ export interface ChangePasswordRequest {
   newPassword: string
 }
 
-export async function fetchPublicProfile(id: number): Promise<PublicProfile> {
+export async function fetchPublicProfile(id: string): Promise<PublicProfile> {
   const response = await http.get<ApiResult<PublicProfile>>(`/api/users/${id}/profile`)
   return response.data.data
 }

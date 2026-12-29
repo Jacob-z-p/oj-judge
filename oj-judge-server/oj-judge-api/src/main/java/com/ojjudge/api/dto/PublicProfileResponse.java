@@ -1,5 +1,8 @@
 package com.ojjudge.api.dto;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 /**
  * 公开资料。不含角色、状态和凭证。
  *
@@ -7,6 +10,7 @@ package com.ojjudge.api.dto;
  */
 public class PublicProfileResponse {
 
+  @JsonSerialize(using = ToStringSerializer.class)
   private Long id;
   private String username;
   private String nickname;
