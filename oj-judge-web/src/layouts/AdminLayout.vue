@@ -1,13 +1,22 @@
 <!--
-  管理端布局占位。B5 可替换本文件，但不要改路由守卫。
+  管理端布局：侧栏含管理首页与题目管理。不改路由守卫。
   @author jacobzp
 -->
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
+const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+
+const activeMenu = computed(() => {
+  if (route.path.startsWith('/admin/problems')) {
+    return '/admin/problems'
+  }
+  return '/admin'
+})
 
 async function onLogout() {
   await auth.logout()
@@ -45,7 +54,7 @@ async function onLogout() {
       >
         <el-menu
           router
-          :default-active="$route.path"
+          :default-active="activeMenu"
         >
           <el-menu-item index="/admin">
             管理首页
