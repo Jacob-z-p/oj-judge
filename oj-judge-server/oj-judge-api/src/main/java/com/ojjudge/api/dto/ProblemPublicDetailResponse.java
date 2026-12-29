@@ -1,0 +1,25 @@
+package com.ojjudge.api.dto;
+
+import java.util.List;
+
+/**
+ * 公开题目详情。从类型上排除 {@code answerMd}、{@code status}、{@code createdBy} 和隐藏用例。
+ *
+ * @author jacobzp
+ */
+public record ProblemPublicDetailResponse(
+    Long id,
+    String title,
+    String slug,
+    String difficulty,
+    List<String> tags,
+    String statementMd,
+    String inputDesc,
+    String outputDesc,
+    List<ProblemSampleResponse> samples,
+    Integer timeLimitMs,
+    Integer memoryLimitKb,
+    List<String> languages,
+    int acceptRate,
+    Integer submitCount,
+    Integer acceptCount) {}
