@@ -9,12 +9,16 @@ server:
   port: ${SERVER_PORT:8080}
 
 management:
+  # 只开放 health 和 info
   endpoints:
     web:
       exposure:
         include: health,info
+  # 健康检查细节
   endpoint:
     health:
+      # 无论是否登录都显示细节
       show-details: always
+      # 打开 Kubernetes 风格的探针端点
       probes:
         enabled: true
