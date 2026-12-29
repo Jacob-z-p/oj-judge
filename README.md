@@ -78,7 +78,7 @@ pnpm dev
 
 1. 启动 MySQL 与 Redis。可用 `docker compose up -d mysql redis`。
 2. 启动 Sandbox，确认 http://localhost:8090/health 。
-3. 启动 API，确认 http://localhost:8080/actuator/health 。Flyway 应执行到 V3。
+3. 启动 API，确认 http://localhost:8080/actuator/health 。Flyway 应执行到 V4。
 4. 启动 Worker，确认 http://localhost:8081/actuator/health 。
 5. 在 `oj-judge-web` 执行 `pnpm dev`。
 
@@ -147,7 +147,7 @@ P1 接口说明见 [docs/api.md](docs/api.md)。运行中的契约以 OpenAPI �
 
 ### Flyway 失败
 
-P1 在 `V1__baseline.sql` 之后追加 `V2__user.sql`、`V3__problem.sql`。确认库名是 `oj_judge`，账号能连上目标 MySQL，且没有连到另一套无关实例。不要修改已经执行过的 V1。
+P1 在 `V1__baseline.sql` 之后追加 `V2__user.sql`、`V3__problem.sql`、`V4__column_comments.sql`。确认库名是 `oj_judge`，账号能连上目标 MySQL，且没有连到另一套无关实例。不要修改已经执行过的迁移脚本。
 
 ### JWT 启动失败
 
