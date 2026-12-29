@@ -3,8 +3,8 @@
   @author jacobzp
 -->
 <script setup lang="ts">
-import axios from 'axios'
 import { onMounted, ref } from 'vue'
+import { resolveErrorMessage } from '../api/error'
 import { getPing, type PingData } from '../api/ping'
 import { useAppStore } from '../stores/app'
 
@@ -12,29 +12,6 @@ const appStore = useAppStore()
 const loading = ref(true)
 const ping = ref<PingData | null>(null)
 const errorMessage = ref('')
-
-function resolveErrorMessage(error: unknown): string {
-  if (axios.isAxiosError(error)) {
-    const payload = error.response?.data as { message?: string } | string | undefined
-    if (typeof payload === 'string' && payload.trim()) {
-      return payload.trim()
-    }
-    if (payload && typeof payload === 'object' && payload.message) {
-      return payload.message
-    }
-    if (error.response) {
-      return `请求失败（HTTP ${error.response.status}）`
-    }
-    if (error.code === 'ERR_NETWORK') {
-      return '无法连接 API，请确认后端已在 8080 启动'
-    }
-    return error.message || '网络错误'
-  }
-  if (error instanceof Error) {
-    return error.message
-  }
-  return '未知错误'
-}
 
 async function loadPing() {
   loading.value = true

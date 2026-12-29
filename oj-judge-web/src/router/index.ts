@@ -1,32 +1,31 @@
 /**
- * 前端路由。P0 只注册首页，业务路由仅在注释中预留。
+ * P1 路由表与守卫。题目与管理端页面目前为占位，由 B5 替换组件。
  *
  * @author jacobzp
  */
 import { createRouter, createWebHistory } from 'vue-router'
 import DefaultLayout from '../layouts/DefaultLayout.vue'
-import HomeView from '../views/HomeView.vue'
+import AdminLayout from '../layouts/AdminLayout.vue'
+import ProblemListView from '../views/ProblemListView.vue'
+import ProblemDetailView from '../views/ProblemDetailView.vue'
+import LoginView from '../views/LoginView.vue'
+import RegisterView from '../views/RegisterView.vue'
+import ProfileView from '../views/ProfileView.vue'
+import ForbiddenView from '../views/ForbiddenView.vue'
+import AdminHomeView from '../views/admin/AdminHomeView.vue'
+import AdminProblemListView from '../views/admin/AdminProblemListView.vue'
+import AdminProblemEditView from '../views/admin/AdminProblemEditView.vue'
+import { useAuthStore } from '../stores/auth'
 
-// 基线第 7.9 节路由全表，供 P1 对照。P0 不实现守卫，也不注册业务页。
-// meta.requiresAuth / meta.roles 留到 P1。
-//
-// | 页面            | 路由                    | 权限                         | P0 状态        |
-// | 首页探测        | /                       | 公开                         | 实现 HomeView  |
-// | 题目列表        | /problems               | 公开                         | 仅注释，P1     |
-// | 题目详情 / 做题 | /problems/:id           | 公开浏览，提交需登录         | 仅注释，P1     |
-// | 提交记录        | /submissions            | 登录                         | 仅注释，P1     |
-// | 提交详情        | /submissions/:id        | 登录                         | 仅注释，P1     |
-// | 榜单            | /rankings               | 公开                         | 仅注释，P1     |
-// | 登录            | /login                  | 公开                         | 不注册         |
-// | 注册            | /register               | 公开                         | 不注册         |
-// | 个人中心        | /profile                | 登录                         | 仅注释，P1     |
-// | 管理首页        | /admin                  | 管理员                       | 不注册         |
-// | 题目管理        | /admin/problems         | 管理员                       | 仅注释         |
-// | 题目编辑        | /admin/problems/:id     | 管理员                       | 仅注释         |
-// | 用户管理        | /admin/users            | 管理员                       | 仅注释         |
-// | 无权限          | /forbidden              | 公开                         | 仅注释，P1     |
-//
-// P0 不注册 /login、/admin；访问未实现路径时保持当前骨架，不提前做登录页。
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    roles?: Array<'admin' | 'user'>
+  }
+}
+
+// P1 不注册：/submissions、/submissions/:id（P2 / P3）、/rankings（P3）、/admin/users（P3）。
+// /admin/problems/new 必须写在 /admin/problems/:id 之前，否则 new 会被当成题目 ID。
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -37,12 +36,98 @@ const router = createRouter({
       children: [
         {
           path: '',
-          name: 'home',
-          component: HomeView,
+          redirect: '/problems',
+        },
+        {
+          path: 'problems',
+          name: 'problem-list',
+          component: ProblemListView,
+        },
+        {
+          path: 'problems/:id',
+          name: 'problem-detail',
+          component: ProblemDetailView,
+        },
+        {
+          path: 'login',
+          name: 'login',
+          component: LoginView,
+        },
+        {
+          path: 'register',
+          name: 'register',
+          component: RegisterView,
+        },
+        {
+          path: 'profile',
+          name: 'profile',
+          component: ProfileView,
+          meta: { requiresAuth: true },
+        },
+        {
+          path: 'forbidden',
+          name: 'forbidden',
+          component: ForbiddenView,
+        },
+      ],
+    },
+    {
+      path: '/admin',
+      component: AdminLayout,
+      meta: { requiresAuth: true, roles: ['admin'] },
+      children: [
+        {
+          path: '',
+          name: 'admin-home',
+          component: AdminHomeView,
+        },
+        {
+          path: 'problems',
+          name: 'admin-problem-list',
+          component: AdminProblemListView,
+        },
+        {
+          path: 'problems/new',
+          name: 'admin-problem-new',
+          component: AdminProblemEditView,
+        },
+        {
+          path: 'problems/:id',
+          name: 'admin-problem-edit',
+          component: AdminProblemEditView,
         },
       ],
     },
   ],
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  if (!auth.restored) {
+    await auth.restore()
+  }
+
+  const loggedIn = Boolean(auth.accessToken && auth.user)
+
+  if ((to.name === 'login' || to.name === 'register') && loggedIn) {
+    return '/problems'
+  }
+
+  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
+  const requiresAdmin = to.matched.some((record) => record.meta.roles?.includes('admin'))
+
+  if (requiresAuth && !auth.accessToken) {
+    return {
+      path: '/login',
+      query: { redirect: to.fullPath },
+    }
+  }
+
+  if (requiresAdmin && auth.user?.role !== 'admin') {
+    return '/forbidden'
+  }
+
+  return true
 })
 
 export default router

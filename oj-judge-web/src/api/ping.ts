@@ -4,12 +4,9 @@
  * @author jacobzp
  */
 import http from './http'
+import type { ApiResult } from './types'
 
-export interface ApiResult<T> {
-  code: number
-  message: string
-  data: T
-}
+export type { ApiResult }
 
 export interface PingData {
   service: string

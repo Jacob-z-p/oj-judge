@@ -1,0 +1,26 @@
+/**
+ * 登录令牌的 localStorage 读写。不保存密码。
+ *
+ * @author jacobzp
+ */
+
+export const ACCESS_TOKEN_KEY = 'oj.accessToken'
+export const REFRESH_TOKEN_KEY = 'oj.refreshToken'
+
+export function getAccessToken(): string | null {
+  return localStorage.getItem(ACCESS_TOKEN_KEY)
+}
+
+export function getRefreshToken(): string | null {
+  return localStorage.getItem(REFRESH_TOKEN_KEY)
+}
+
+export function setTokens(accessToken: string, refreshToken: string): void {
+  localStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
+  localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
+}
+
+export function clearTokens(): void {
+  localStorage.removeItem(ACCESS_TOKEN_KEY)
+  localStorage.removeItem(REFRESH_TOKEN_KEY)
+}
