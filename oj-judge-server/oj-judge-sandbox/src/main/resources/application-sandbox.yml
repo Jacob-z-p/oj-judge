@@ -1,0 +1,3 @@
+# P0 reads INTERNAL_TOKEN for later Worker -> Sandbox calls. No request validation yet.
+internal:
+  token: ${INTERNAL_TOKEN:CHANGE_ME_IN_ENV}

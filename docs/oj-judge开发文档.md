@@ -6,7 +6,7 @@
 | --- | --- |
 | 项目名称 | oj-judge |
 | 文档类型 | 从 0 立项的专业开发文档 |
-| 文档版本 | v1.2 |
+| 文档版本 | v1.5 |
 | 编写日期 | 2026-12-28 |
 | 目标读者 | 项目开发者、后续实现对照、简历与面试讲述 |
 | 目标岗位 | Java 后端 / 全栈 |
@@ -19,6 +19,9 @@
 | v1.0 | 2026-12-28 | 完成需求、调研、选型、架构、详细设计、周期、计划、验收、风险与简历包装附录 |
 | v1.1 | 2026-12-29 | 修正文档路径、P0 Compose 范围、Worker 端口、目录树、CI 阶段、Sandbox 验收端口与智能体文档目录约定 |
 | v1.2 | 2026-12-29 | 补充统一响应成功文案、分页 `PageResult` 字段，以及 TraceId 使用无横线 UUID |
+| v1.3 | 2026-12-29 | 明确 Compose 覆盖容器内主机名；本机 `.env` 默认 localhost；后端运行镜像安装 curl 做健康检查 |
+| v1.4 | 2026-12-29 | 补充 Sandbox `GET /health` 的 P0 响应字段：`status`、`service`、`docker` |
+| v1.5 | 2026-12-29 | 统一开发缺省 `MYSQL_PASSWORD`；说明本机端口占用时可用宿主机映射变量，不改容器内端口约定 |
 
 ### 1.2 阅读说明
 
@@ -599,6 +602,7 @@ oj-judge/
   oj-judge-web/
   oj-judge-server/
     pom.xml
+    Dockerfile
     oj-judge-common/
     oj-judge-api/
     oj-judge-worker/
@@ -683,7 +687,7 @@ flowchart TB
 | API | 8080 | 仅内网，或开发时 8080 |
 | Worker | 8081 | 开发时可暴露，供健康检查 |
 | Sandbox | 8090 | 不暴露到公网；P0 映射到宿主机以便验收 `http://localhost:8090/health`，Compose 网络内使用 `sandbox:8090` |
-| MySQL | 3306 | 开发时可暴露 |
+| MySQL | 3306 | 开发时可暴露。若本机已有 MySQL 占用 3306，可用 `MYSQL_PUBLISH_PORT` 改宿主机映射，容器内仍为 3306 |
 | Redis | 6379 | 开发时可暴露 |
 | 前端开发服务 | 5173 | 仅本地开发；P0 前端不进入 Compose |
 
@@ -1012,6 +1016,18 @@ erDiagram
 | GET | `/health` | 内网 | 健康检查 |
 | POST | `/internal/execute` | 内部凭证 | 执行代码 |
 
+P0 健康响应为根 JSON，不使用业务 `Result` 信封：
+
+```json
+{
+  "status": "UP",
+  "service": "oj-judge-sandbox",
+  "docker": "NOT_CHECKED"
+}
+```
+
+P0 不实现 `POST /internal/execute`。P2 起可将 `docker` 改为真实探测结果。
+
 执行请求：
 
 ```json
@@ -1202,8 +1218,8 @@ flowchart TD
 
 | 变量 | 说明 |
 | --- | --- |
-| `MYSQL_HOST` / `MYSQL_PASSWORD` | 数据库连接。本地进程使用 `localhost`，Compose 容器内使用 `mysql` |
-| `REDIS_HOST` / `REDIS_PASSWORD` | Redis 连接。本地进程使用 `localhost`，Compose 容器内使用 `redis` |
+| `MYSQL_HOST` / `MYSQL_PASSWORD` | 数据库连接。本地进程与 `.env.example` 使用 `localhost`，Compose 为 API / Worker 覆盖为 `mysql`。开发缺省密码与 `.env.example` 一致，为 `oj_password_change_me` |
+| `REDIS_HOST` / `REDIS_PASSWORD` | Redis 连接。本地进程与 `.env.example` 使用 `localhost`，Compose 为 API / Worker 覆盖为 `redis` |
 | `JWT_SECRET` | JWT 签名密钥 |
 | `INTERNAL_TOKEN` | Worker 调用 Sandbox 的凭证 |
 | `SANDBOX_BASE_URL` | 沙箱地址 |

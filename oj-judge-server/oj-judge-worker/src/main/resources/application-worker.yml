@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/oj_judge?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:oj}
+    password: ${MYSQL_PASSWORD:oj_password_change_me}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+# Reserved for later judge orchestration. P0 does not consume the queue or call Sandbox.
+internal:
+  token: ${INTERNAL_TOKEN:CHANGE_ME_IN_ENV}
+sandbox:
+  base-url: ${SANDBOX_BASE_URL:http://localhost:8090}
+judge:
+  concurrency: ${JUDGE_CONCURRENCY:2}
