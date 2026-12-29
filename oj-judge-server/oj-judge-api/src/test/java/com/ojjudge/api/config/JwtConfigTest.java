@@ -12,13 +12,14 @@ import org.junit.jupiter.api.Test;
  */
 class JwtConfigTest {
 
-  @Test
-  void rejectsSecretShorterThan32Bytes() {
-    assertThrows(IllegalStateException.class, () -> JwtConfig.hmacKey("dev_jwt_secret_change_me"));
-  }
+    @Test
+    void rejectsSecretShorterThan32Bytes() {
+        assertThrows(
+                IllegalStateException.class, () -> JwtConfig.hmacKey("dev_jwt_secret_change_me"));
+    }
 
-  @Test
-  void acceptsSecretOf32Bytes() {
-    assertDoesNotThrow(() -> JwtConfig.hmacKey("dev_jwt_secret_change_me_32bytes"));
-  }
+    @Test
+    void acceptsSecretOf32Bytes() {
+        assertDoesNotThrow(() -> JwtConfig.hmacKey("dev_jwt_secret_change_me_32bytes"));
+    }
 }

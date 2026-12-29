@@ -22,52 +22,55 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 public class SecurityConfig {
 
-  @Bean
-  public JwtAuthFilter jwtAuthFilter(JwtDecoder jwtDecoder, UserMapper userMapper) {
-    return new JwtAuthFilter(jwtDecoder, userMapper);
-  }
+    @Bean
+    public JwtAuthFilter jwtAuthFilter(JwtDecoder jwtDecoder, UserMapper userMapper) {
+        return new JwtAuthFilter(jwtDecoder, userMapper);
+    }
 
-  @Bean
-  public SecurityFilterChain securityFilterChain(
-      HttpSecurity http,
-      JwtAuthFilter jwtAuthFilter,
-      RestAuthEntryPoint restAuthEntryPoint,
-      RestAccessDeniedHandler restAccessDeniedHandler)
-      throws Exception {
-    http.csrf(AbstractHttpConfigurer::disable)
-        .httpBasic(AbstractHttpConfigurer::disable)
-        .formLogin(AbstractHttpConfigurer::disable)
-        .sessionManagement(
-            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .exceptionHandling(exceptions ->
-            exceptions
-                .authenticationEntryPoint(restAuthEntryPoint)
-                .accessDeniedHandler(restAccessDeniedHandler))
-        .authorizeHttpRequests(auth ->
-            auth.requestMatchers(
-                    "/actuator/health",
-                    "/actuator/health/**",
-                    "/actuator/info",
-                    "/v3/api-docs/**",
-                    "/swagger-ui/**",
-                    "/swagger-ui.html")
-                .permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/ping")
-                .permitAll()
-                .requestMatchers(
-                    HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/refresh")
-                .permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/*")
-                .permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/users/*/profile")
-                .permitAll()
-                .requestMatchers("/api/admin/**")
-                .hasRole("admin")
-                .requestMatchers("/api/**")
-                .authenticated()
-                .anyRequest()
-                .authenticated())
-        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-    return http.build();
-  }
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            JwtAuthFilter jwtAuthFilter,
+            RestAuthEntryPoint restAuthEntryPoint,
+            RestAccessDeniedHandler restAccessDeniedHandler)
+            throws Exception {
+        http.csrf(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .sessionManagement(
+                        session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(exceptions ->
+                        exceptions
+                                .authenticationEntryPoint(restAuthEntryPoint)
+                                .accessDeniedHandler(restAccessDeniedHandler))
+                .authorizeHttpRequests(auth ->
+                        auth.requestMatchers(
+                                        "/actuator/health",
+                                        "/actuator/health/**",
+                                        "/actuator/info",
+                                        "/v3/api-docs/**",
+                                        "/swagger-ui/**",
+                                        "/swagger-ui.html")
+                                .permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/ping")
+                                .permitAll()
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/auth/register",
+                                        "/api/auth/login",
+                                        "/api/auth/refresh")
+                                .permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/problems", "/api/problems/*")
+                                .permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/users/*/profile")
+                                .permitAll()
+                                .requestMatchers("/api/admin/**")
+                                .hasRole("admin")
+                                .requestMatchers("/api/**")
+                                .authenticated()
+                                .anyRequest()
+                                .authenticated())
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
 }

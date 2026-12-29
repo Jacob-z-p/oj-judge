@@ -21,49 +21,50 @@ import org.springframework.stereotype.Component;
 @Component
 public class AdminBootstrap implements ApplicationRunner {
 
-  private static final Logger log = LoggerFactory.getLogger(AdminBootstrap.class);
+    private static final Logger log = LoggerFactory.getLogger(AdminBootstrap.class);
 
-  private final UserMapper userMapper;
-  private final PasswordEncoder passwordEncoder;
-  private final String adminUsername;
-  private final String adminPassword;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final String adminUsername;
+    private final String adminPassword;
 
-  public AdminBootstrap(
-      UserMapper userMapper,
-      PasswordEncoder passwordEncoder,
-      @Value("${oj.admin.username:admin}") String adminUsername,
-      @Value("${oj.admin.password:admin_change_me}") String adminPassword) {
-    this.userMapper = userMapper;
-    this.passwordEncoder = passwordEncoder;
-    this.adminUsername = adminUsername;
-    this.adminPassword = adminPassword;
-  }
-
-  @Override
-  public void run(ApplicationArguments args) {
-    AccountRules.requireUsername(adminUsername);
-    AccountRules.requirePassword(adminPassword);
-    UserEntity existing =
-        userMapper.selectOne(
-            new LambdaQueryWrapper<UserEntity>().eq(UserEntity::getUsername, adminUsername));
-    if (existing != null) {
-      log.info("Admin user {} already exists; skip bootstrap overwrite", adminUsername);
-      return;
+    public AdminBootstrap(
+            UserMapper userMapper,
+            PasswordEncoder passwordEncoder,
+            @Value("${oj.admin.username:admin}") String adminUsername,
+            @Value("${oj.admin.password:admin_change_me}") String adminPassword) {
+        this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
+        this.adminUsername = adminUsername;
+        this.adminPassword = adminPassword;
     }
-    LocalDateTime now = LocalDateTime.now();
-    UserEntity admin = new UserEntity();
-    admin.setUsername(adminUsername);
-    admin.setPasswordHash(passwordEncoder.encode(adminPassword));
-    admin.setNickname(adminUsername);
-    admin.setBio("");
-    admin.setRole(AccountRules.ROLE_ADMIN);
-    admin.setStatus(AccountRules.STATUS_ACTIVE);
-    admin.setSolvedCount(0);
-    admin.setSubmitCount(0);
-    admin.setCreatedAt(now);
-    admin.setUpdatedAt(now);
-    admin.setDeleted(0);
-    userMapper.insert(admin);
-    log.info("Created bootstrap admin user {}", adminUsername);
-  }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        AccountRules.requireUsername(adminUsername);
+        AccountRules.requirePassword(adminPassword);
+        UserEntity existing =
+                userMapper.selectOne(
+                        new LambdaQueryWrapper<UserEntity>()
+                                .eq(UserEntity::getUsername, adminUsername));
+        if (existing != null) {
+            log.info("Admin user {} already exists; skip bootstrap overwrite", adminUsername);
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        UserEntity admin = new UserEntity();
+        admin.setUsername(adminUsername);
+        admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+        admin.setNickname(adminUsername);
+        admin.setBio("");
+        admin.setRole(AccountRules.ROLE_ADMIN);
+        admin.setStatus(AccountRules.STATUS_ACTIVE);
+        admin.setSolvedCount(0);
+        admin.setSubmitCount(0);
+        admin.setCreatedAt(now);
+        admin.setUpdatedAt(now);
+        admin.setDeleted(0);
+        userMapper.insert(admin);
+        log.info("Created bootstrap admin user {}", adminUsername);
+    }
 }

@@ -10,11 +10,11 @@ package com.ojjudge.sandbox.api;
  */
 public record SandboxHealthResponse(String status, String service, String docker) {
 
-  public static final String STATUS_UP = "UP";
-  public static final String SERVICE_NAME = "oj-judge-sandbox";
-  public static final String DOCKER_NOT_CHECKED = "NOT_CHECKED";
+    public static final String STATUS_UP = "UP";
+    public static final String SERVICE_NAME = "oj-judge-sandbox";
+    public static final String DOCKER_NOT_CHECKED = "NOT_CHECKED";
 
-  public static SandboxHealthResponse up() {
-    return new SandboxHealthResponse(STATUS_UP, SERVICE_NAME, DOCKER_NOT_CHECKED);
-  }
+    public static SandboxHealthResponse up() {
+        return new SandboxHealthResponse(STATUS_UP, SERVICE_NAME, DOCKER_NOT_CHECKED);
+    }
 }

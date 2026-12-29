@@ -22,50 +22,50 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProblemService {
 
-  static final String STATUS_PUBLISHED = "published";
+    static final String STATUS_PUBLISHED = "published";
 
-  private final ProblemMapper problemMapper;
+    private final ProblemMapper problemMapper;
 
-  public ProblemService(ProblemMapper problemMapper) {
-    this.problemMapper = problemMapper;
-  }
-
-  @Transactional(readOnly = true)
-  public PageResult<ProblemPublicListItem> listPublic(
-      Integer page, Integer pageSize, String keyword, String tag, String difficulty) {
-    int current = ProblemRules.normalizePage(page);
-    int size = ProblemRules.normalizePageSize(pageSize);
-    String difficultyFilter = ProblemRules.optionalDifficulty(difficulty);
-    String keywordFilter = ProblemRules.trimToNull(keyword);
-    String tagFilter = ProblemRules.trimToNull(tag);
-
-    LambdaQueryWrapper<ProblemEntity> wrapper = new LambdaQueryWrapper<>();
-    wrapper.eq(ProblemEntity::getStatus, STATUS_PUBLISHED);
-    if (keywordFilter != null) {
-      wrapper.like(ProblemEntity::getTitle, keywordFilter);
+    public ProblemService(ProblemMapper problemMapper) {
+        this.problemMapper = problemMapper;
     }
-    if (difficultyFilter != null) {
-      wrapper.eq(ProblemEntity::getDifficulty, difficultyFilter);
-    }
-    if (tagFilter != null) {
-      wrapper.apply("JSON_CONTAINS(tags, JSON_QUOTE({0}))", tagFilter);
-    }
-    wrapper.orderByDesc(ProblemEntity::getUpdatedAt).orderByDesc(ProblemEntity::getId);
 
-    Page<ProblemEntity> result = problemMapper.selectPage(new Page<>(current, size), wrapper);
-    List<ProblemPublicListItem> list = new ArrayList<>();
-    for (ProblemEntity entity : result.getRecords()) {
-      list.add(ProblemMappings.toPublicListItem(entity));
-    }
-    return PageResult.of(list, result.getTotal(), current, size);
-  }
+    @Transactional(readOnly = true)
+    public PageResult<ProblemPublicListItem> listPublic(
+            Integer page, Integer pageSize, String keyword, String tag, String difficulty) {
+        int current = ProblemRules.normalizePage(page);
+        int size = ProblemRules.normalizePageSize(pageSize);
+        String difficultyFilter = ProblemRules.optionalDifficulty(difficulty);
+        String keywordFilter = ProblemRules.trimToNull(keyword);
+        String tagFilter = ProblemRules.trimToNull(tag);
 
-  @Transactional(readOnly = true)
-  public ProblemPublicDetailResponse getPublicDetail(long id) {
-    ProblemEntity entity = problemMapper.selectById(id);
-    if (entity == null || !STATUS_PUBLISHED.equals(entity.getStatus())) {
-      throw new BizException(ErrorCode.NOT_FOUND);
+        LambdaQueryWrapper<ProblemEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProblemEntity::getStatus, STATUS_PUBLISHED);
+        if (keywordFilter != null) {
+            wrapper.like(ProblemEntity::getTitle, keywordFilter);
+        }
+        if (difficultyFilter != null) {
+            wrapper.eq(ProblemEntity::getDifficulty, difficultyFilter);
+        }
+        if (tagFilter != null) {
+            wrapper.apply("JSON_CONTAINS(tags, JSON_QUOTE({0}))", tagFilter);
+        }
+        wrapper.orderByDesc(ProblemEntity::getUpdatedAt).orderByDesc(ProblemEntity::getId);
+
+        Page<ProblemEntity> result = problemMapper.selectPage(new Page<>(current, size), wrapper);
+        List<ProblemPublicListItem> list = new ArrayList<>();
+        for (ProblemEntity entity : result.getRecords()) {
+            list.add(ProblemMappings.toPublicListItem(entity));
+        }
+        return PageResult.of(list, result.getTotal(), current, size);
     }
-    return ProblemMappings.toPublicDetail(entity);
-  }
+
+    @Transactional(readOnly = true)
+    public ProblemPublicDetailResponse getPublicDetail(long id) {
+        ProblemEntity entity = problemMapper.selectById(id);
+        if (entity == null || !STATUS_PUBLISHED.equals(entity.getStatus())) {
+            throw new BizException(ErrorCode.NOT_FOUND);
+        }
+        return ProblemMappings.toPublicDetail(entity);
+    }
 }

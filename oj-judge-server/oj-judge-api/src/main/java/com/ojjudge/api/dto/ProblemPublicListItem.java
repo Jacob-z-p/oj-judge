@@ -10,10 +10,10 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @author jacobzp
  */
 public record ProblemPublicListItem(
-    @JsonSerialize(using = ToStringSerializer.class) Long id,
-    String title,
-    String difficulty,
-    List<String> tags,
-    int acceptRate,
-    Integer submitCount,
-    Integer acceptCount) {}
+        @JsonSerialize(using = ToStringSerializer.class) Long id,
+        String title,
+        String difficulty,
+        List<String> tags,
+        int acceptRate,
+        Integer submitCount,
+        Integer acceptCount) {}

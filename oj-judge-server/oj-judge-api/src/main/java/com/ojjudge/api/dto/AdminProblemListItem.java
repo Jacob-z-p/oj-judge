@@ -11,14 +11,14 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @author jacobzp
  */
 public record AdminProblemListItem(
-    @JsonSerialize(using = ToStringSerializer.class) Long id,
-    String title,
-    String slug,
-    String difficulty,
-    List<String> tags,
-    String status,
-    Integer submitCount,
-    Integer acceptCount,
-    @JsonSerialize(using = ToStringSerializer.class) Long createdBy,
-    LocalDateTime createdAt,
-    LocalDateTime updatedAt) {}
+        @JsonSerialize(using = ToStringSerializer.class) Long id,
+        String title,
+        String slug,
+        String difficulty,
+        List<String> tags,
+        String status,
+        Integer submitCount,
+        Integer acceptCount,
+        @JsonSerialize(using = ToStringSerializer.class) Long createdBy,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt) {}

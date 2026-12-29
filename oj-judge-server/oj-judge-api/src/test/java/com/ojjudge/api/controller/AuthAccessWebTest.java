@@ -29,75 +29,71 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest({AuthController.class, AdminUserController.class, PingController.class})
 @Import({
-  SecurityConfig.class,
-  JwtConfig.class,
-  JwtTokenService.class,
-  RestAuthEntryPoint.class,
-  RestAccessDeniedHandler.class
+    SecurityConfig.class,
+    JwtConfig.class,
+    JwtTokenService.class,
+    RestAuthEntryPoint.class,
+    RestAccessDeniedHandler.class
 })
 class AuthAccessWebTest {
 
-  @Autowired private MockMvc mockMvc;
-  @Autowired private JwtTokenService jwtTokenService;
+    @Autowired private MockMvc mockMvc;
+    @Autowired private JwtTokenService jwtTokenService;
 
-  @MockitoBean private UserMapper userMapper;
-  @MockitoBean private AuthService authService;
-  @MockitoBean private AdminUserService adminUserService;
+    @MockitoBean private UserMapper userMapper;
+    @MockitoBean private AuthService authService;
+    @MockitoBean private AdminUserService adminUserService;
 
-  @Test
-  void meWithoutTokenReturnsUnauthorizedEnvelope() throws Exception {
-    mockMvc
-        .perform(get("/api/auth/me"))
-        .andExpect(status().isUnauthorized())
-        .andExpect(jsonPath("$.code").value(40100))
-        .andExpect(jsonPath("$.message").value("未登录或令牌无效"))
-        .andExpect(jsonPath("$.data").value(org.hamcrest.Matchers.nullValue()))
-        .andExpect(header().exists("X-Trace-Id"));
-  }
+    @Test
+    void meWithoutTokenReturnsUnauthorizedEnvelope() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value(40100))
+                .andExpect(jsonPath("$.message").value("未登录或令牌无效"))
+                .andExpect(jsonPath("$.data").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(header().exists("X-Trace-Id"));
+    }
 
-  @Test
-  void userAccessingAdminApiReturnsForbidden() throws Exception {
-    UserEntity user = activeUser(11L, "alice", "user");
-    when(userMapper.selectById(11L)).thenReturn(user);
-    String token = jwtTokenService.issueAccessToken(user);
+    @Test
+    void userAccessingAdminApiReturnsForbidden() throws Exception {
+        UserEntity user = activeUser(11L, "alice", "user");
+        when(userMapper.selectById(11L)).thenReturn(user);
+        String token = jwtTokenService.issueAccessToken(user);
 
-    mockMvc
-        .perform(get("/api/admin/users").header("Authorization", "Bearer " + token))
-        .andExpect(status().isForbidden())
-        .andExpect(jsonPath("$.code").value(40300))
-        .andExpect(jsonPath("$.message").value("无权限"));
-  }
+        mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value(40300))
+                .andExpect(jsonPath("$.message").value("无权限"));
+    }
 
-  @Test
-  void bannedUserAccessingMeReturnsAccountBanned() throws Exception {
-    UserEntity user = activeUser(12L, "bob", "user");
-    user.setStatus("banned");
-    when(userMapper.selectById(12L)).thenReturn(user);
-    String token = jwtTokenService.issueAccessToken(user);
+    @Test
+    void bannedUserAccessingMeReturnsAccountBanned() throws Exception {
+        UserEntity user = activeUser(12L, "bob", "user");
+        user.setStatus("banned");
+        when(userMapper.selectById(12L)).thenReturn(user);
+        String token = jwtTokenService.issueAccessToken(user);
 
-    mockMvc
-        .perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
-        .andExpect(status().isForbidden())
-        .andExpect(jsonPath("$.code").value(40301))
-        .andExpect(jsonPath("$.message").value("账号已禁用"));
-  }
+        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value(40301))
+                .andExpect(jsonPath("$.message").value("账号已禁用"));
+    }
 
-  @Test
-  void pingRemainsPublic() throws Exception {
-    mockMvc
-        .perform(get("/api/ping"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.code").value(0));
-  }
+    @Test
+    void pingRemainsPublic() throws Exception {
+        mockMvc.perform(get("/api/ping"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0));
+    }
 
-  private static UserEntity activeUser(Long id, String username, String role) {
-    UserEntity user = new UserEntity();
-    user.setId(id);
-    user.setUsername(username);
-    user.setNickname(username);
-    user.setRole(role);
-    user.setStatus("active");
-    user.setDeleted(0);
-    return user;
-  }
+    private static UserEntity activeUser(Long id, String username, String role) {
+        UserEntity user = new UserEntity();
+        user.setId(id);
+        user.setUsername(username);
+        user.setNickname(username);
+        user.setRole(role);
+        user.setStatus("active");
+        user.setDeleted(0);
+        return user;
+    }
 }

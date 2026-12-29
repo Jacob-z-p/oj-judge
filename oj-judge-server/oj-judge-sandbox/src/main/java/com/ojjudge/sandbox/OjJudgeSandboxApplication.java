@@ -14,7 +14,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @EnableConfigurationProperties(SandboxInternalProperties.class)
 public class OjJudgeSandboxApplication {
 
-  public static void main(String[] args) {
-    SpringApplication.run(OjJudgeSandboxApplication.class, args);
-  }
+    public static void main(String[] args) {
+        SpringApplication.run(OjJudgeSandboxApplication.class, args);
+    }
 }

@@ -11,35 +11,35 @@ import java.util.regex.Pattern;
  */
 public final class AccountRules {
 
-  public static final Pattern USERNAME = Pattern.compile("^[A-Za-z0-9_]{4,32}$");
-  public static final String ROLE_USER = "user";
-  public static final String ROLE_ADMIN = "admin";
-  public static final String STATUS_ACTIVE = "active";
-  public static final String STATUS_BANNED = "banned";
+    public static final Pattern USERNAME = Pattern.compile("^[A-Za-z0-9_]{4,32}$");
+    public static final String ROLE_USER = "user";
+    public static final String ROLE_ADMIN = "admin";
+    public static final String STATUS_ACTIVE = "active";
+    public static final String STATUS_BANNED = "banned";
 
-  private AccountRules() {}
+    private AccountRules() {}
 
-  public static void requireUsername(String username) {
-    if (username == null || !USERNAME.matcher(username).matches()) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "用户名须为 4 到 32 位字母、数字或下划线");
+    public static void requireUsername(String username) {
+        if (username == null || !USERNAME.matcher(username).matches()) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "用户名须为 4 到 32 位字母、数字或下划线");
+        }
     }
-  }
 
-  public static void requirePassword(String password) {
-    if (password == null || password.length() < 8 || password.length() > 32) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "密码长度须为 8 到 32 位");
+    public static void requirePassword(String password) {
+        if (password == null || password.length() < 8 || password.length() > 32) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "密码长度须为 8 到 32 位");
+        }
     }
-  }
 
-  public static void requireNickname(String nickname) {
-    if (nickname == null || nickname.isBlank() || nickname.length() > 32) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "昵称长度须为 1 到 32 位");
+    public static void requireNickname(String nickname) {
+        if (nickname == null || nickname.isBlank() || nickname.length() > 32) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "昵称长度须为 1 到 32 位");
+        }
     }
-  }
 
-  public static void requireBio(String bio) {
-    if (bio != null && bio.length() > 256) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "简介最长 256 位");
+    public static void requireBio(String bio) {
+        if (bio != null && bio.length() > 256) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "简介最长 256 位");
+        }
     }
-  }
 }

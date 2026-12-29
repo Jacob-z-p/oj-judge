@@ -9,9 +9,9 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @author jacobzp
  */
 public record AdminProblemCaseResponse(
-    @JsonSerialize(using = ToStringSerializer.class) Long id,
-    Integer seq,
-    String inputData,
-    String outputData,
-    boolean sample,
-    Integer score) {}
+        @JsonSerialize(using = ToStringSerializer.class) Long id,
+        Integer seq,
+        String inputData,
+        String outputData,
+        boolean sample,
+        Integer score) {}

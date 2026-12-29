@@ -10,62 +10,62 @@ import com.ojjudge.common.error.ErrorCode;
  */
 public class Result<T> {
 
-  public static final String OK_MESSAGE = "ok";
+    public static final String OK_MESSAGE = "ok";
 
-  private int code;
-  private String message;
-  private T data;
+    private int code;
+    private String message;
+    private T data;
 
-  public Result() {}
+    public Result() {}
 
-  public Result(int code, String message, T data) {
-    this.code = code;
-    this.message = message;
-    this.data = data;
-  }
+    public Result(int code, String message, T data) {
+        this.code = code;
+        this.message = message;
+        this.data = data;
+    }
 
-  public static <T> Result<T> ok(T data) {
-    return new Result<>(ErrorCode.SUCCESS.getCode(), OK_MESSAGE, data);
-  }
+    public static <T> Result<T> ok(T data) {
+        return new Result<>(ErrorCode.SUCCESS.getCode(), OK_MESSAGE, data);
+    }
 
-  public static Result<Void> ok() {
-    return ok(null);
-  }
+    public static Result<Void> ok() {
+        return ok(null);
+    }
 
-  public static <T> Result<T> fail(ErrorCode errorCode) {
-    return fail(errorCode.getCode(), errorCode.getMessage());
-  }
+    public static <T> Result<T> fail(ErrorCode errorCode) {
+        return fail(errorCode.getCode(), errorCode.getMessage());
+    }
 
-  public static <T> Result<T> fail(ErrorCode errorCode, String message) {
-    String resolved = message == null || message.isBlank() ? errorCode.getMessage() : message;
-    return fail(errorCode.getCode(), resolved);
-  }
+    public static <T> Result<T> fail(ErrorCode errorCode, String message) {
+        String resolved = message == null || message.isBlank() ? errorCode.getMessage() : message;
+        return fail(errorCode.getCode(), resolved);
+    }
 
-  public static <T> Result<T> fail(int code, String message) {
-    return new Result<>(code, message, null);
-  }
+    public static <T> Result<T> fail(int code, String message) {
+        return new Result<>(code, message, null);
+    }
 
-  public int getCode() {
-    return code;
-  }
+    public int getCode() {
+        return code;
+    }
 
-  public void setCode(int code) {
-    this.code = code;
-  }
+    public void setCode(int code) {
+        this.code = code;
+    }
 
-  public String getMessage() {
-    return message;
-  }
+    public String getMessage() {
+        return message;
+    }
 
-  public void setMessage(String message) {
-    this.message = message;
-  }
+    public void setMessage(String message) {
+        this.message = message;
+    }
 
-  public T getData() {
-    return data;
-  }
+    public T getData() {
+        return data;
+    }
 
-  public void setData(T data) {
-    this.data = data;
-  }
+    public void setData(T data) {
+        this.data = data;
+    }
 }

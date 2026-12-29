@@ -13,15 +13,15 @@ import org.junit.jupiter.api.Test;
  */
 class AccountRulesTest {
 
-  @Test
-  void acceptsValidUsernameAndPassword() {
-    assertDoesNotThrow(() -> AccountRules.requireUsername("alice_01"));
-    assertDoesNotThrow(() -> AccountRules.requirePassword("password1"));
-  }
+    @Test
+    void acceptsValidUsernameAndPassword() {
+        assertDoesNotThrow(() -> AccountRules.requireUsername("alice_01"));
+        assertDoesNotThrow(() -> AccountRules.requirePassword("password1"));
+    }
 
-  @Test
-  void rejectsInvalidUsernameAndPassword() {
-    assertThrows(BizException.class, () -> AccountRules.requireUsername("ab"));
-    assertThrows(BizException.class, () -> AccountRules.requirePassword("short"));
-  }
+    @Test
+    void rejectsInvalidUsernameAndPassword() {
+        assertThrows(BizException.class, () -> AccountRules.requireUsername("ab"));
+        assertThrows(BizException.class, () -> AccountRules.requirePassword("short"));
+    }
 }

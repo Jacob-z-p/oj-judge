@@ -7,31 +7,31 @@ package com.ojjudge.api.dto;
  */
 public class UpdateProfileRequest {
 
-  private String nickname;
-  private String bio;
-  private String username;
+    private String nickname;
+    private String bio;
+    private String username;
 
-  public String getNickname() {
-    return nickname;
-  }
+    public String getNickname() {
+        return nickname;
+    }
 
-  public void setNickname(String nickname) {
-    this.nickname = nickname;
-  }
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
 
-  public String getBio() {
-    return bio;
-  }
+    public String getBio() {
+        return bio;
+    }
 
-  public void setBio(String bio) {
-    this.bio = bio;
-  }
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
 
-  public String getUsername() {
-    return username;
-  }
+    public String getUsername() {
+        return username;
+    }
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 }

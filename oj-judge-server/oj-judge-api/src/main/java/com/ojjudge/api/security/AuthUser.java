@@ -7,31 +7,31 @@ package com.ojjudge.api.security;
  */
 public class AuthUser {
 
-  private final Long id;
-  private final String username;
-  private final String role;
-  private final String status;
+    private final Long id;
+    private final String username;
+    private final String role;
+    private final String status;
 
-  public AuthUser(Long id, String username, String role, String status) {
-    this.id = id;
-    this.username = username;
-    this.role = role;
-    this.status = status;
-  }
+    public AuthUser(Long id, String username, String role, String status) {
+        this.id = id;
+        this.username = username;
+        this.role = role;
+        this.status = status;
+    }
 
-  public Long getId() {
-    return id;
-  }
+    public Long getId() {
+        return id;
+    }
 
-  public String getUsername() {
-    return username;
-  }
+    public String getUsername() {
+        return username;
+    }
 
-  public String getRole() {
-    return role;
-  }
+    public String getRole() {
+        return role;
+    }
 
-  public String getStatus() {
-    return status;
-  }
+    public String getStatus() {
+        return status;
+    }
 }

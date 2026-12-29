@@ -32,90 +32,93 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class AdminProblemServiceTest {
 
-  @Mock private ProblemMapper problemMapper;
-  @Mock private ProblemCaseMapper problemCaseMapper;
+    @Mock private ProblemMapper problemMapper;
+    @Mock private ProblemCaseMapper problemCaseMapper;
 
-  private AdminProblemService adminProblemService;
+    private AdminProblemService adminProblemService;
 
-  @BeforeEach
-  void setUp() {
-    adminProblemService = new AdminProblemService(problemMapper, problemCaseMapper);
-  }
+    @BeforeEach
+    void setUp() {
+        adminProblemService = new AdminProblemService(problemMapper, problemCaseMapper);
+    }
 
-  @Test
-  void publishWithoutCasesFails() {
-    when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
-    when(problemCaseMapper.selectCount(any(Wrapper.class))).thenReturn(0L);
+    @Test
+    void publishWithoutCasesFails() {
+        when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
+        when(problemCaseMapper.selectCount(any(Wrapper.class))).thenReturn(0L);
 
-    BizException ex = assertThrows(BizException.class, () -> adminProblemService.publish(2001L));
-    assertEquals(ErrorCode.BAD_REQUEST, ex.getErrorCode());
-    verify(problemMapper, never()).updateById(any(ProblemEntity.class));
-  }
+        BizException ex =
+                assertThrows(BizException.class, () -> adminProblemService.publish(2001L));
+        assertEquals(ErrorCode.BAD_REQUEST, ex.getErrorCode());
+        verify(problemMapper, never()).updateById(any(ProblemEntity.class));
+    }
 
-  @Test
-  void archiveDraftFails() {
-    when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
+    @Test
+    void archiveDraftFails() {
+        when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
 
-    BizException ex = assertThrows(BizException.class, () -> adminProblemService.archive(2001L));
-    assertEquals(ErrorCode.BAD_REQUEST, ex.getErrorCode());
-  }
+        BizException ex =
+                assertThrows(BizException.class, () -> adminProblemService.archive(2001L));
+        assertEquals(ErrorCode.BAD_REQUEST, ex.getErrorCode());
+    }
 
-  @Test
-  void saveCasesRewritesSamplesFromSampleFlag() {
-    when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
-    when(problemCaseMapper.delete(any(Wrapper.class))).thenReturn(1);
-    when(problemCaseMapper.insert(any(ProblemCaseEntity.class))).thenReturn(1);
-    when(problemMapper.updateById(any(ProblemEntity.class))).thenReturn(1);
+    @Test
+    void saveCasesRewritesSamplesFromSampleFlag() {
+        when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
+        when(problemCaseMapper.delete(any(Wrapper.class))).thenReturn(1);
+        when(problemCaseMapper.insert(any(ProblemCaseEntity.class))).thenReturn(1);
+        when(problemMapper.updateById(any(ProblemEntity.class))).thenReturn(1);
 
-    ProblemCaseSaveItem sample = new ProblemCaseSaveItem();
-    sample.setSeq(1);
-    sample.setInputData("1 2\n");
-    sample.setOutputData("3\n");
-    sample.setSample(true);
-    ProblemCaseSaveItem hidden = new ProblemCaseSaveItem();
-    hidden.setSeq(2);
-    hidden.setInputData("100 200\n");
-    hidden.setOutputData("300\n");
-    hidden.setSample(false);
-    ProblemCasesSaveRequest request = new ProblemCasesSaveRequest();
-    request.setCases(List.of(sample, hidden));
+        ProblemCaseSaveItem sample = new ProblemCaseSaveItem();
+        sample.setSeq(1);
+        sample.setInputData("1 2\n");
+        sample.setOutputData("3\n");
+        sample.setSample(true);
+        ProblemCaseSaveItem hidden = new ProblemCaseSaveItem();
+        hidden.setSeq(2);
+        hidden.setInputData("100 200\n");
+        hidden.setOutputData("300\n");
+        hidden.setSample(false);
+        ProblemCasesSaveRequest request = new ProblemCasesSaveRequest();
+        request.setCases(List.of(sample, hidden));
 
-    adminProblemService.saveCases(2001L, request);
+        adminProblemService.saveCases(2001L, request);
 
-    ArgumentCaptor<ProblemEntity> captor = ArgumentCaptor.forClass(ProblemEntity.class);
-    verify(problemMapper).updateById(captor.capture());
-    assertEquals(1, captor.getValue().getSamples().size());
-    assertEquals("1 2\n", captor.getValue().getSamples().get(0).getInput());
-  }
+        ArgumentCaptor<ProblemEntity> captor = ArgumentCaptor.forClass(ProblemEntity.class);
+        verify(problemMapper).updateById(captor.capture());
+        assertEquals(1, captor.getValue().getSamples().size());
+        assertEquals("1 2\n", captor.getValue().getSamples().get(0).getInput());
+    }
 
-  @Test
-  void saveCasesRejectsNonContinuousSeq() {
-    when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
-    ProblemCaseSaveItem first = new ProblemCaseSaveItem();
-    first.setSeq(1);
-    first.setInputData("1\n");
-    first.setOutputData("1\n");
-    ProblemCaseSaveItem third = new ProblemCaseSaveItem();
-    third.setSeq(3);
-    third.setInputData("2\n");
-    third.setOutputData("2\n");
-    ProblemCasesSaveRequest request = new ProblemCasesSaveRequest();
-    request.setCases(List.of(first, third));
+    @Test
+    void saveCasesRejectsNonContinuousSeq() {
+        when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
+        ProblemCaseSaveItem first = new ProblemCaseSaveItem();
+        first.setSeq(1);
+        first.setInputData("1\n");
+        first.setOutputData("1\n");
+        ProblemCaseSaveItem third = new ProblemCaseSaveItem();
+        third.setSeq(3);
+        third.setInputData("2\n");
+        third.setOutputData("2\n");
+        ProblemCasesSaveRequest request = new ProblemCasesSaveRequest();
+        request.setCases(List.of(first, third));
 
-    BizException ex =
-        assertThrows(BizException.class, () -> adminProblemService.saveCases(2001L, request));
-    assertEquals(ErrorCode.BAD_REQUEST, ex.getErrorCode());
-    verify(problemCaseMapper, never()).delete(any(Wrapper.class));
-  }
+        BizException ex =
+                assertThrows(
+                        BizException.class, () -> adminProblemService.saveCases(2001L, request));
+        assertEquals(ErrorCode.BAD_REQUEST, ex.getErrorCode());
+        verify(problemCaseMapper, never()).delete(any(Wrapper.class));
+    }
 
-  private static ProblemEntity draftProblem() {
-    ProblemEntity entity = new ProblemEntity();
-    entity.setId(2001L);
-    entity.setTitle("A+B");
-    entity.setDifficulty("easy");
-    entity.setStatus("draft");
-    entity.setTags(List.of());
-    entity.setLanguages(List.of("cpp"));
-    return entity;
-  }
+    private static ProblemEntity draftProblem() {
+        ProblemEntity entity = new ProblemEntity();
+        entity.setId(2001L);
+        entity.setTitle("A+B");
+        entity.setDifficulty("easy");
+        entity.setStatus("draft");
+        entity.setTags(List.of());
+        entity.setLanguages(List.of("cpp"));
+        return entity;
+    }
 }

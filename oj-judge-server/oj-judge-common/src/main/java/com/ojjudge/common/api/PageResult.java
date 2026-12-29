@@ -10,57 +10,57 @@ import java.util.List;
  */
 public class PageResult<T> {
 
-  private List<T> list;
-  private long total;
-  private long page;
-  private long pageSize;
+    private List<T> list;
+    private long total;
+    private long page;
+    private long pageSize;
 
-  public PageResult() {}
+    public PageResult() {}
 
-  public PageResult(List<T> list, long total, long page, long pageSize) {
-    this.list = list;
-    this.total = total;
-    this.page = page;
-    this.pageSize = pageSize;
-  }
+    public PageResult(List<T> list, long total, long page, long pageSize) {
+        this.list = list;
+        this.total = total;
+        this.page = page;
+        this.pageSize = pageSize;
+    }
 
-  public static <T> PageResult<T> of(List<T> list, long total, long page, long pageSize) {
-    return new PageResult<>(list, total, page, pageSize);
-  }
+    public static <T> PageResult<T> of(List<T> list, long total, long page, long pageSize) {
+        return new PageResult<>(list, total, page, pageSize);
+    }
 
-  public static <T> PageResult<T> empty(long page, long pageSize) {
-    return new PageResult<>(List.of(), 0L, page, pageSize);
-  }
+    public static <T> PageResult<T> empty(long page, long pageSize) {
+        return new PageResult<>(List.of(), 0L, page, pageSize);
+    }
 
-  public List<T> getList() {
-    return list;
-  }
+    public List<T> getList() {
+        return list;
+    }
 
-  public void setList(List<T> list) {
-    this.list = list;
-  }
+    public void setList(List<T> list) {
+        this.list = list;
+    }
 
-  public long getTotal() {
-    return total;
-  }
+    public long getTotal() {
+        return total;
+    }
 
-  public void setTotal(long total) {
-    this.total = total;
-  }
+    public void setTotal(long total) {
+        this.total = total;
+    }
 
-  public long getPage() {
-    return page;
-  }
+    public long getPage() {
+        return page;
+    }
 
-  public void setPage(long page) {
-    this.page = page;
-  }
+    public void setPage(long page) {
+        this.page = page;
+    }
 
-  public long getPageSize() {
-    return pageSize;
-  }
+    public long getPageSize() {
+        return pageSize;
+    }
 
-  public void setPageSize(long pageSize) {
-    this.pageSize = pageSize;
-  }
+    public void setPageSize(long pageSize) {
+        this.pageSize = pageSize;
+    }
 }

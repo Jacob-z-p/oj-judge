@@ -20,17 +20,16 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class HealthControllerTest {
 
-  @Autowired private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-  @Test
-  void healthReturnsUpWithoutCheckingDocker() throws Exception {
-    mockMvc
-        .perform(get("/health"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.status").value("UP"))
-        .andExpect(jsonPath("$.service").value("oj-judge-sandbox"))
-        .andExpect(jsonPath("$.docker").value("NOT_CHECKED"))
-        .andExpect(jsonPath("$.code").doesNotExist())
-        .andExpect(header().exists("X-Trace-Id"));
-  }
+    @Test
+    void healthReturnsUpWithoutCheckingDocker() throws Exception {
+        mockMvc.perform(get("/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.service").value("oj-judge-sandbox"))
+                .andExpect(jsonPath("$.docker").value("NOT_CHECKED"))
+                .andExpect(jsonPath("$.code").doesNotExist())
+                .andExpect(header().exists("X-Trace-Id"));
+    }
 }

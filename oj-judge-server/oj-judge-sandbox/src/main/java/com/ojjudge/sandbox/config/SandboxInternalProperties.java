@@ -10,20 +10,20 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "internal")
 public class SandboxInternalProperties {
 
-  public static final String DEFAULT_TOKEN = "CHANGE_ME_IN_ENV";
+    public static final String DEFAULT_TOKEN = "CHANGE_ME_IN_ENV";
 
-  /** 后续请求头 {@code X-Internal-Token} 期望携带的共享密钥。 */
-  private String token = DEFAULT_TOKEN;
+    /** 后续请求头 {@code X-Internal-Token} 期望携带的共享密钥。 */
+    private String token = DEFAULT_TOKEN;
 
-  public String getToken() {
-    return token;
-  }
+    public String getToken() {
+        return token;
+    }
 
-  public void setToken(String token) {
-    this.token = token;
-  }
+    public void setToken(String token) {
+        this.token = token;
+    }
 
-  public boolean usesDefaultToken() {
-    return token == null || token.isBlank() || DEFAULT_TOKEN.equals(token);
-  }
+    public boolean usesDefaultToken() {
+        return token == null || token.isBlank() || DEFAULT_TOKEN.equals(token);
+    }
 }

@@ -14,20 +14,20 @@ import org.springframework.stereotype.Component;
 @Component
 public class SandboxStartupLogger implements ApplicationRunner {
 
-  private static final Logger log = LoggerFactory.getLogger(SandboxStartupLogger.class);
+    private static final Logger log = LoggerFactory.getLogger(SandboxStartupLogger.class);
 
-  private final SandboxInternalProperties internalProperties;
+    private final SandboxInternalProperties internalProperties;
 
-  public SandboxStartupLogger(SandboxInternalProperties internalProperties) {
-    this.internalProperties = internalProperties;
-  }
-
-  @Override
-  public void run(ApplicationArguments args) {
-    log.info("Sandbox skeleton started, docker execution not enabled");
-    if (internalProperties.usesDefaultToken()) {
-      log.warn(
-          "INTERNAL_TOKEN is blank or still the default placeholder; P0 does not enforce it, replace before P2 /internal/execute");
+    public SandboxStartupLogger(SandboxInternalProperties internalProperties) {
+        this.internalProperties = internalProperties;
     }
-  }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        log.info("Sandbox skeleton started, docker execution not enabled");
+        if (internalProperties.usesDefaultToken()) {
+            log.warn(
+                    "INTERNAL_TOKEN is blank or still the default placeholder; P0 does not enforce it, replace before P2 /internal/execute");
+        }
+    }
 }

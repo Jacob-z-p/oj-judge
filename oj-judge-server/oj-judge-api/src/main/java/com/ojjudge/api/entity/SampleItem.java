@@ -9,31 +9,31 @@ package com.ojjudge.api.entity;
  */
 public class SampleItem {
 
-  private Integer seq;
-  private String input;
-  private String output;
+    private Integer seq;
+    private String input;
+    private String output;
 
-  public Integer getSeq() {
-    return seq;
-  }
+    public Integer getSeq() {
+        return seq;
+    }
 
-  public void setSeq(Integer seq) {
-    this.seq = seq;
-  }
+    public void setSeq(Integer seq) {
+        this.seq = seq;
+    }
 
-  public String getInput() {
-    return input;
-  }
+    public String getInput() {
+        return input;
+    }
 
-  public void setInput(String input) {
-    this.input = input;
-  }
+    public void setInput(String input) {
+        this.input = input;
+    }
 
-  public String getOutput() {
-    return output;
-  }
+    public String getOutput() {
+        return output;
+    }
 
-  public void setOutput(String output) {
-    this.output = output;
-  }
+    public void setOutput(String output) {
+        this.output = output;
+    }
 }

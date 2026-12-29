@@ -35,228 +35,230 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AdminProblemService {
 
-  private static final Logger log = LoggerFactory.getLogger(AdminProblemService.class);
+    private static final Logger log = LoggerFactory.getLogger(AdminProblemService.class);
 
-  static final String STATUS_DRAFT = "draft";
-  static final String STATUS_PUBLISHED = "published";
-  static final String STATUS_ARCHIVED = "archived";
+    static final String STATUS_DRAFT = "draft";
+    static final String STATUS_PUBLISHED = "published";
+    static final String STATUS_ARCHIVED = "archived";
 
-  private final ProblemMapper problemMapper;
-  private final ProblemCaseMapper problemCaseMapper;
+    private final ProblemMapper problemMapper;
+    private final ProblemCaseMapper problemCaseMapper;
 
-  public AdminProblemService(ProblemMapper problemMapper, ProblemCaseMapper problemCaseMapper) {
-    this.problemMapper = problemMapper;
-    this.problemCaseMapper = problemCaseMapper;
-  }
-
-  @Transactional(readOnly = true)
-  public PageResult<AdminProblemListItem> listAdmin(
-      Integer page, Integer pageSize, String keyword, String difficulty, String status) {
-    int current = ProblemRules.normalizePage(page);
-    int size = ProblemRules.normalizePageSize(pageSize);
-    String difficultyFilter = ProblemRules.optionalDifficulty(difficulty);
-    String statusFilter = ProblemRules.optionalStatus(status);
-    String keywordFilter = ProblemRules.trimToNull(keyword);
-
-    LambdaQueryWrapper<ProblemEntity> wrapper = new LambdaQueryWrapper<>();
-    if (keywordFilter != null) {
-      wrapper.like(ProblemEntity::getTitle, keywordFilter);
-    }
-    if (difficultyFilter != null) {
-      wrapper.eq(ProblemEntity::getDifficulty, difficultyFilter);
-    }
-    if (statusFilter != null) {
-      wrapper.eq(ProblemEntity::getStatus, statusFilter);
-    }
-    wrapper.orderByDesc(ProblemEntity::getUpdatedAt).orderByDesc(ProblemEntity::getId);
-
-    Page<ProblemEntity> result = problemMapper.selectPage(new Page<>(current, size), wrapper);
-    List<AdminProblemListItem> list = new ArrayList<>();
-    for (ProblemEntity entity : result.getRecords()) {
-      list.add(ProblemMappings.toAdminListItem(entity));
-    }
-    return PageResult.of(list, result.getTotal(), current, size);
-  }
-
-  @Transactional(readOnly = true)
-  public AdminProblemDetailResponse getAdminDetail(long id) {
-    ProblemEntity entity = requireProblem(id);
-    return ProblemMappings.toAdminDetail(entity, listCases(id));
-  }
-
-  @Transactional
-  public ProblemIdResponse create(ProblemUpsertRequest request, long createdBy) {
-    LocalDateTime now = LocalDateTime.now();
-    ProblemEntity entity = new ProblemEntity();
-    applyUpsert(entity, request, true);
-    entity.setSamples(List.of());
-    entity.setStatus(STATUS_DRAFT);
-    entity.setSubmitCount(0);
-    entity.setAcceptCount(0);
-    entity.setCreatedBy(createdBy);
-    entity.setCreatedAt(now);
-    entity.setUpdatedAt(now);
-    entity.setDeleted(0);
-    problemMapper.insert(entity);
-    log.info("Created problem id={}", entity.getId());
-    return new ProblemIdResponse(entity.getId());
-  }
-
-  @Transactional
-  public void update(long id, ProblemUpsertRequest request) {
-    ProblemEntity entity = requireProblem(id);
-    applyUpsert(entity, request, false);
-    entity.setUpdatedAt(LocalDateTime.now());
-    problemMapper.updateById(entity);
-    log.info("Updated problem id={}", id);
-  }
-
-  @Transactional
-  public void saveCases(long id, ProblemCasesSaveRequest request) {
-    ProblemEntity entity = requireProblem(id);
-    List<ProblemCaseSaveItem> items = normalizeCases(request.getCases());
-    problemCaseMapper.delete(
-        Wrappers.<ProblemCaseEntity>lambdaQuery().eq(ProblemCaseEntity::getProblemId, id));
-
-    LocalDateTime now = LocalDateTime.now();
-    List<ProblemCaseEntity> inserted = new ArrayList<>();
-    for (ProblemCaseSaveItem item : items) {
-      ProblemCaseEntity caseEntity = new ProblemCaseEntity();
-      caseEntity.setProblemId(id);
-      caseEntity.setSeq(item.getSeq());
-      caseEntity.setInputData(item.getInputData());
-      caseEntity.setOutputData(item.getOutputData());
-      caseEntity.setSample(Boolean.TRUE.equals(item.getSample()) ? 1 : 0);
-      caseEntity.setScore(item.getScore() == null ? 0 : item.getScore());
-      caseEntity.setCreatedAt(now);
-      problemCaseMapper.insert(caseEntity);
-      inserted.add(caseEntity);
+    public AdminProblemService(ProblemMapper problemMapper, ProblemCaseMapper problemCaseMapper) {
+        this.problemMapper = problemMapper;
+        this.problemCaseMapper = problemCaseMapper;
     }
 
-    entity.setSamples(ProblemMappings.toSampleItems(inserted));
-    entity.setUpdatedAt(now);
-    problemMapper.updateById(entity);
-    log.info("Saved {} cases for problem id={}", inserted.size(), id);
-  }
+    @Transactional(readOnly = true)
+    public PageResult<AdminProblemListItem> listAdmin(
+            Integer page, Integer pageSize, String keyword, String difficulty, String status) {
+        int current = ProblemRules.normalizePage(page);
+        int size = ProblemRules.normalizePageSize(pageSize);
+        String difficultyFilter = ProblemRules.optionalDifficulty(difficulty);
+        String statusFilter = ProblemRules.optionalStatus(status);
+        String keywordFilter = ProblemRules.trimToNull(keyword);
 
-  @Transactional
-  public void publish(long id) {
-    ProblemEntity entity = requireProblem(id);
-    if (STATUS_PUBLISHED.equals(entity.getStatus())) {
-      return;
-    }
-    if (!STATUS_DRAFT.equals(entity.getStatus()) && !STATUS_ARCHIVED.equals(entity.getStatus())) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "当前状态不能发布");
-    }
-    long caseCount =
-        problemCaseMapper.selectCount(
-            Wrappers.<ProblemCaseEntity>lambdaQuery().eq(ProblemCaseEntity::getProblemId, id));
-    if (caseCount < 1) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "发布前至少需要 1 组用例");
-    }
-    entity.setStatus(STATUS_PUBLISHED);
-    entity.setUpdatedAt(LocalDateTime.now());
-    problemMapper.updateById(entity);
-    log.info("Published problem id={}", id);
-  }
+        LambdaQueryWrapper<ProblemEntity> wrapper = new LambdaQueryWrapper<>();
+        if (keywordFilter != null) {
+            wrapper.like(ProblemEntity::getTitle, keywordFilter);
+        }
+        if (difficultyFilter != null) {
+            wrapper.eq(ProblemEntity::getDifficulty, difficultyFilter);
+        }
+        if (statusFilter != null) {
+            wrapper.eq(ProblemEntity::getStatus, statusFilter);
+        }
+        wrapper.orderByDesc(ProblemEntity::getUpdatedAt).orderByDesc(ProblemEntity::getId);
 
-  @Transactional
-  public void archive(long id) {
-    ProblemEntity entity = requireProblem(id);
-    if (!STATUS_PUBLISHED.equals(entity.getStatus())) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "仅已发布题目可以下架");
-    }
-    entity.setStatus(STATUS_ARCHIVED);
-    entity.setUpdatedAt(LocalDateTime.now());
-    problemMapper.updateById(entity);
-    log.info("Archived problem id={}", id);
-  }
-
-  @Transactional
-  public void delete(long id) {
-    requireProblem(id);
-    problemMapper.deleteById(id);
-    log.info("Deleted problem id={}", id);
-  }
-
-  private ProblemEntity requireProblem(long id) {
-    ProblemEntity entity = problemMapper.selectById(id);
-    if (entity == null) {
-      throw new BizException(ErrorCode.NOT_FOUND);
-    }
-    return entity;
-  }
-
-  private List<ProblemCaseEntity> listCases(long problemId) {
-    return problemCaseMapper.selectList(
-        Wrappers.<ProblemCaseEntity>lambdaQuery()
-            .eq(ProblemCaseEntity::getProblemId, problemId)
-            .orderByAsc(ProblemCaseEntity::getSeq));
-  }
-
-  private void applyUpsert(ProblemEntity entity, ProblemUpsertRequest request, boolean creating) {
-    String title = ProblemRules.trimToNull(request.getTitle());
-    if (title == null || title.length() > 128) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "title 长度必须在 1 到 128 之间");
-    }
-    String statementMd = request.getStatementMd() == null ? null : request.getStatementMd();
-    if (statementMd == null || statementMd.isBlank()) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "statementMd 不能为空");
+        Page<ProblemEntity> result = problemMapper.selectPage(new Page<>(current, size), wrapper);
+        List<AdminProblemListItem> list = new ArrayList<>();
+        for (ProblemEntity entity : result.getRecords()) {
+            list.add(ProblemMappings.toAdminListItem(entity));
+        }
+        return PageResult.of(list, result.getTotal(), current, size);
     }
 
-    entity.setTitle(title);
-    entity.setSlug(ProblemRules.normalizeSlug(request.getSlug()));
-    entity.setDifficulty(ProblemRules.requireDifficulty(request.getDifficulty()));
-    entity.setStatementMd(statementMd);
-    entity.setAnswerMd(request.getAnswerMd());
+    @Transactional(readOnly = true)
+    public AdminProblemDetailResponse getAdminDetail(long id) {
+        ProblemEntity entity = requireProblem(id);
+        return ProblemMappings.toAdminDetail(entity, listCases(id));
+    }
 
-    if (creating || request.getTags() != null) {
-      entity.setTags(ProblemRules.normalizeTags(request.getTags()));
+    @Transactional
+    public ProblemIdResponse create(ProblemUpsertRequest request, long createdBy) {
+        LocalDateTime now = LocalDateTime.now();
+        ProblemEntity entity = new ProblemEntity();
+        applyUpsert(entity, request, true);
+        entity.setSamples(List.of());
+        entity.setStatus(STATUS_DRAFT);
+        entity.setSubmitCount(0);
+        entity.setAcceptCount(0);
+        entity.setCreatedBy(createdBy);
+        entity.setCreatedAt(now);
+        entity.setUpdatedAt(now);
+        entity.setDeleted(0);
+        problemMapper.insert(entity);
+        log.info("Created problem id={}", entity.getId());
+        return new ProblemIdResponse(entity.getId());
     }
-    if (creating || request.getInputDesc() != null) {
-      entity.setInputDesc(ProblemRules.emptyIfNull(request.getInputDesc()));
-    }
-    if (creating || request.getOutputDesc() != null) {
-      entity.setOutputDesc(ProblemRules.emptyIfNull(request.getOutputDesc()));
-    }
-    if (creating || request.getTimeLimitMs() != null) {
-      entity.setTimeLimitMs(
-          request.getTimeLimitMs() == null
-              ? ProblemRules.DEFAULT_TIME_LIMIT_MS
-              : request.getTimeLimitMs());
-    }
-    if (creating || request.getMemoryLimitKb() != null) {
-      entity.setMemoryLimitKb(
-          request.getMemoryLimitKb() == null
-              ? ProblemRules.DEFAULT_MEMORY_LIMIT_KB
-              : request.getMemoryLimitKb());
-    }
-    if (creating || request.getLanguages() != null) {
-      entity.setLanguages(ProblemRules.normalizeLanguages(request.getLanguages(), creating));
-    }
-  }
 
-  private List<ProblemCaseSaveItem> normalizeCases(List<ProblemCaseSaveItem> cases) {
-    if (cases == null || cases.isEmpty() || cases.size() > 50) {
-      throw new BizException(ErrorCode.BAD_REQUEST, "cases 数量必须在 1 到 50 之间");
+    @Transactional
+    public void update(long id, ProblemUpsertRequest request) {
+        ProblemEntity entity = requireProblem(id);
+        applyUpsert(entity, request, false);
+        entity.setUpdatedAt(LocalDateTime.now());
+        problemMapper.updateById(entity);
+        log.info("Updated problem id={}", id);
     }
-    List<ProblemCaseSaveItem> sorted = new ArrayList<>(cases);
-    sorted.sort(
-        Comparator.comparing(
-            ProblemCaseSaveItem::getSeq, Comparator.nullsLast(Integer::compareTo)));
-    Set<Integer> seen = new HashSet<>();
-    for (int i = 0; i < sorted.size(); i++) {
-      ProblemCaseSaveItem item = sorted.get(i);
-      if (item.getSeq() == null || item.getSeq() != i + 1) {
-        throw new BizException(ErrorCode.BAD_REQUEST, "seq 必须从 1 开始连续且不重复");
-      }
-      if (!seen.add(item.getSeq())) {
-        throw new BizException(ErrorCode.BAD_REQUEST, "seq 必须从 1 开始连续且不重复");
-      }
-      if (item.getInputData() == null || item.getOutputData() == null) {
-        throw new BizException(ErrorCode.BAD_REQUEST, "用例输入输出不能为空");
-      }
+
+    @Transactional
+    public void saveCases(long id, ProblemCasesSaveRequest request) {
+        ProblemEntity entity = requireProblem(id);
+        List<ProblemCaseSaveItem> items = normalizeCases(request.getCases());
+        problemCaseMapper.delete(
+                Wrappers.<ProblemCaseEntity>lambdaQuery().eq(ProblemCaseEntity::getProblemId, id));
+
+        LocalDateTime now = LocalDateTime.now();
+        List<ProblemCaseEntity> inserted = new ArrayList<>();
+        for (ProblemCaseSaveItem item : items) {
+            ProblemCaseEntity caseEntity = new ProblemCaseEntity();
+            caseEntity.setProblemId(id);
+            caseEntity.setSeq(item.getSeq());
+            caseEntity.setInputData(item.getInputData());
+            caseEntity.setOutputData(item.getOutputData());
+            caseEntity.setSample(Boolean.TRUE.equals(item.getSample()) ? 1 : 0);
+            caseEntity.setScore(item.getScore() == null ? 0 : item.getScore());
+            caseEntity.setCreatedAt(now);
+            problemCaseMapper.insert(caseEntity);
+            inserted.add(caseEntity);
+        }
+
+        entity.setSamples(ProblemMappings.toSampleItems(inserted));
+        entity.setUpdatedAt(now);
+        problemMapper.updateById(entity);
+        log.info("Saved {} cases for problem id={}", inserted.size(), id);
     }
-    return sorted;
-  }
+
+    @Transactional
+    public void publish(long id) {
+        ProblemEntity entity = requireProblem(id);
+        if (STATUS_PUBLISHED.equals(entity.getStatus())) {
+            return;
+        }
+        if (!STATUS_DRAFT.equals(entity.getStatus())
+                && !STATUS_ARCHIVED.equals(entity.getStatus())) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "当前状态不能发布");
+        }
+        long caseCount =
+                problemCaseMapper.selectCount(
+                        Wrappers.<ProblemCaseEntity>lambdaQuery()
+                                .eq(ProblemCaseEntity::getProblemId, id));
+        if (caseCount < 1) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "发布前至少需要 1 组用例");
+        }
+        entity.setStatus(STATUS_PUBLISHED);
+        entity.setUpdatedAt(LocalDateTime.now());
+        problemMapper.updateById(entity);
+        log.info("Published problem id={}", id);
+    }
+
+    @Transactional
+    public void archive(long id) {
+        ProblemEntity entity = requireProblem(id);
+        if (!STATUS_PUBLISHED.equals(entity.getStatus())) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "仅已发布题目可以下架");
+        }
+        entity.setStatus(STATUS_ARCHIVED);
+        entity.setUpdatedAt(LocalDateTime.now());
+        problemMapper.updateById(entity);
+        log.info("Archived problem id={}", id);
+    }
+
+    @Transactional
+    public void delete(long id) {
+        requireProblem(id);
+        problemMapper.deleteById(id);
+        log.info("Deleted problem id={}", id);
+    }
+
+    private ProblemEntity requireProblem(long id) {
+        ProblemEntity entity = problemMapper.selectById(id);
+        if (entity == null) {
+            throw new BizException(ErrorCode.NOT_FOUND);
+        }
+        return entity;
+    }
+
+    private List<ProblemCaseEntity> listCases(long problemId) {
+        return problemCaseMapper.selectList(
+                Wrappers.<ProblemCaseEntity>lambdaQuery()
+                        .eq(ProblemCaseEntity::getProblemId, problemId)
+                        .orderByAsc(ProblemCaseEntity::getSeq));
+    }
+
+    private void applyUpsert(ProblemEntity entity, ProblemUpsertRequest request, boolean creating) {
+        String title = ProblemRules.trimToNull(request.getTitle());
+        if (title == null || title.length() > 128) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "title 长度必须在 1 到 128 之间");
+        }
+        String statementMd = request.getStatementMd() == null ? null : request.getStatementMd();
+        if (statementMd == null || statementMd.isBlank()) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "statementMd 不能为空");
+        }
+
+        entity.setTitle(title);
+        entity.setSlug(ProblemRules.normalizeSlug(request.getSlug()));
+        entity.setDifficulty(ProblemRules.requireDifficulty(request.getDifficulty()));
+        entity.setStatementMd(statementMd);
+        entity.setAnswerMd(request.getAnswerMd());
+
+        if (creating || request.getTags() != null) {
+            entity.setTags(ProblemRules.normalizeTags(request.getTags()));
+        }
+        if (creating || request.getInputDesc() != null) {
+            entity.setInputDesc(ProblemRules.emptyIfNull(request.getInputDesc()));
+        }
+        if (creating || request.getOutputDesc() != null) {
+            entity.setOutputDesc(ProblemRules.emptyIfNull(request.getOutputDesc()));
+        }
+        if (creating || request.getTimeLimitMs() != null) {
+            entity.setTimeLimitMs(
+                    request.getTimeLimitMs() == null
+                            ? ProblemRules.DEFAULT_TIME_LIMIT_MS
+                            : request.getTimeLimitMs());
+        }
+        if (creating || request.getMemoryLimitKb() != null) {
+            entity.setMemoryLimitKb(
+                    request.getMemoryLimitKb() == null
+                            ? ProblemRules.DEFAULT_MEMORY_LIMIT_KB
+                            : request.getMemoryLimitKb());
+        }
+        if (creating || request.getLanguages() != null) {
+            entity.setLanguages(ProblemRules.normalizeLanguages(request.getLanguages(), creating));
+        }
+    }
+
+    private List<ProblemCaseSaveItem> normalizeCases(List<ProblemCaseSaveItem> cases) {
+        if (cases == null || cases.isEmpty() || cases.size() > 50) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "cases 数量必须在 1 到 50 之间");
+        }
+        List<ProblemCaseSaveItem> sorted = new ArrayList<>(cases);
+        sorted.sort(
+                Comparator.comparing(
+                        ProblemCaseSaveItem::getSeq, Comparator.nullsLast(Integer::compareTo)));
+        Set<Integer> seen = new HashSet<>();
+        for (int i = 0; i < sorted.size(); i++) {
+            ProblemCaseSaveItem item = sorted.get(i);
+            if (item.getSeq() == null || item.getSeq() != i + 1) {
+                throw new BizException(ErrorCode.BAD_REQUEST, "seq 必须从 1 开始连续且不重复");
+            }
+            if (!seen.add(item.getSeq())) {
+                throw new BizException(ErrorCode.BAD_REQUEST, "seq 必须从 1 开始连续且不重复");
+            }
+            if (item.getInputData() == null || item.getOutputData() == null) {
+                throw new BizException(ErrorCode.BAD_REQUEST, "用例输入输出不能为空");
+            }
+        }
+        return sorted;
+    }
 }

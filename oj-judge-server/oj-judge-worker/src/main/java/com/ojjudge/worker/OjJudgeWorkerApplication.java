@@ -11,7 +11,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class OjJudgeWorkerApplication {
 
-  public static void main(String[] args) {
-    SpringApplication.run(OjJudgeWorkerApplication.class, args);
-  }
+    public static void main(String[] args) {
+        SpringApplication.run(OjJudgeWorkerApplication.class, args);
+    }
 }

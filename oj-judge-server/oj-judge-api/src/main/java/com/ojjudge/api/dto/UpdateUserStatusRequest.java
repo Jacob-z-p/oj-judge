@@ -7,13 +7,13 @@ package com.ojjudge.api.dto;
  */
 public class UpdateUserStatusRequest {
 
-  private String status;
+    private String status;
 
-  public String getStatus() {
-    return status;
-  }
+    public String getStatus() {
+        return status;
+    }
 
-  public void setStatus(String status) {
-    this.status = status;
-  }
+    public void setStatus(String status) {
+        this.status = status;
+    }
 }

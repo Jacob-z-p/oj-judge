@@ -13,114 +13,114 @@ import java.time.LocalDateTime;
 @TableName("`user`")
 public class UserEntity {
 
-  @TableId(type = IdType.ASSIGN_ID)
-  private Long id;
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
 
-  private String username;
-  private String passwordHash;
-  private String nickname;
-  private String bio;
-  private String role;
-  private String status;
-  private Integer solvedCount;
-  private Integer submitCount;
-  private LocalDateTime createdAt;
-  private LocalDateTime updatedAt;
-  private Integer deleted;
+    private String username;
+    private String passwordHash;
+    private String nickname;
+    private String bio;
+    private String role;
+    private String status;
+    private Integer solvedCount;
+    private Integer submitCount;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private Integer deleted;
 
-  public Long getId() {
-    return id;
-  }
+    public Long getId() {
+        return id;
+    }
 
-  public void setId(Long id) {
-    this.id = id;
-  }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-  public String getUsername() {
-    return username;
-  }
+    public String getUsername() {
+        return username;
+    }
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-  public String getPasswordHash() {
-    return passwordHash;
-  }
+    public String getPasswordHash() {
+        return passwordHash;
+    }
 
-  public void setPasswordHash(String passwordHash) {
-    this.passwordHash = passwordHash;
-  }
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 
-  public String getNickname() {
-    return nickname;
-  }
+    public String getNickname() {
+        return nickname;
+    }
 
-  public void setNickname(String nickname) {
-    this.nickname = nickname;
-  }
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
 
-  public String getBio() {
-    return bio;
-  }
+    public String getBio() {
+        return bio;
+    }
 
-  public void setBio(String bio) {
-    this.bio = bio;
-  }
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
 
-  public String getRole() {
-    return role;
-  }
+    public String getRole() {
+        return role;
+    }
 
-  public void setRole(String role) {
-    this.role = role;
-  }
+    public void setRole(String role) {
+        this.role = role;
+    }
 
-  public String getStatus() {
-    return status;
-  }
+    public String getStatus() {
+        return status;
+    }
 
-  public void setStatus(String status) {
-    this.status = status;
-  }
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
-  public Integer getSolvedCount() {
-    return solvedCount;
-  }
+    public Integer getSolvedCount() {
+        return solvedCount;
+    }
 
-  public void setSolvedCount(Integer solvedCount) {
-    this.solvedCount = solvedCount;
-  }
+    public void setSolvedCount(Integer solvedCount) {
+        this.solvedCount = solvedCount;
+    }
 
-  public Integer getSubmitCount() {
-    return submitCount;
-  }
+    public Integer getSubmitCount() {
+        return submitCount;
+    }
 
-  public void setSubmitCount(Integer submitCount) {
-    this.submitCount = submitCount;
-  }
+    public void setSubmitCount(Integer submitCount) {
+        this.submitCount = submitCount;
+    }
 
-  public LocalDateTime getCreatedAt() {
-    return createdAt;
-  }
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 
-  public void setCreatedAt(LocalDateTime createdAt) {
-    this.createdAt = createdAt;
-  }
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 
-  public LocalDateTime getUpdatedAt() {
-    return updatedAt;
-  }
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 
-  public void setUpdatedAt(LocalDateTime updatedAt) {
-    this.updatedAt = updatedAt;
-  }
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 
-  public Integer getDeleted() {
-    return deleted;
-  }
+    public Integer getDeleted() {
+        return deleted;
+    }
 
-  public void setDeleted(Integer deleted) {
-    this.deleted = deleted;
-  }
+    public void setDeleted(Integer deleted) {
+        this.deleted = deleted;
+    }
 }

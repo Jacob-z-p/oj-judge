@@ -12,16 +12,16 @@ import java.util.List;
  */
 public class ProblemCasesSaveRequest {
 
-  @NotEmpty
-  @Size(min = 1, max = 50)
-  @Valid
-  private List<ProblemCaseSaveItem> cases;
+    @NotEmpty
+    @Size(min = 1, max = 50)
+    @Valid
+    private List<ProblemCaseSaveItem> cases;
 
-  public List<ProblemCaseSaveItem> getCases() {
-    return cases;
-  }
+    public List<ProblemCaseSaveItem> getCases() {
+        return cases;
+    }
 
-  public void setCases(List<ProblemCaseSaveItem> cases) {
-    this.cases = cases;
-  }
+    public void setCases(List<ProblemCaseSaveItem> cases) {
+        this.cases = cases;
+    }
 }

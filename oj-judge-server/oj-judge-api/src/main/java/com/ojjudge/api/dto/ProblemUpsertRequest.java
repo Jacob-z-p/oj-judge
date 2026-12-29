@@ -13,118 +13,118 @@ import java.util.List;
  */
 public class ProblemUpsertRequest {
 
-  @NotBlank
-  @Size(min = 1, max = 128)
-  private String title;
+    @NotBlank
+    @Size(min = 1, max = 128)
+    private String title;
 
-  @Size(max = 128)
-  private String slug;
+    @Size(max = 128)
+    private String slug;
 
-  @NotBlank private String difficulty;
+    @NotBlank private String difficulty;
 
-  private List<String> tags;
+    private List<String> tags;
 
-  @NotBlank private String statementMd;
+    @NotBlank private String statementMd;
 
-  private String inputDesc;
-  private String outputDesc;
-  private String answerMd;
+    private String inputDesc;
+    private String outputDesc;
+    private String answerMd;
 
-  @Min(100)
-  @Max(15000)
-  private Integer timeLimitMs;
+    @Min(100)
+    @Max(15000)
+    private Integer timeLimitMs;
 
-  @Min(16384)
-  @Max(1048576)
-  private Integer memoryLimitKb;
+    @Min(16384)
+    @Max(1048576)
+    private Integer memoryLimitKb;
 
-  private List<String> languages;
+    private List<String> languages;
 
-  public String getTitle() {
-    return title;
-  }
+    public String getTitle() {
+        return title;
+    }
 
-  public void setTitle(String title) {
-    this.title = title;
-  }
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
-  public String getSlug() {
-    return slug;
-  }
+    public String getSlug() {
+        return slug;
+    }
 
-  public void setSlug(String slug) {
-    this.slug = slug;
-  }
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
 
-  public String getDifficulty() {
-    return difficulty;
-  }
+    public String getDifficulty() {
+        return difficulty;
+    }
 
-  public void setDifficulty(String difficulty) {
-    this.difficulty = difficulty;
-  }
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
 
-  public List<String> getTags() {
-    return tags;
-  }
+    public List<String> getTags() {
+        return tags;
+    }
 
-  public void setTags(List<String> tags) {
-    this.tags = tags;
-  }
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
 
-  public String getStatementMd() {
-    return statementMd;
-  }
+    public String getStatementMd() {
+        return statementMd;
+    }
 
-  public void setStatementMd(String statementMd) {
-    this.statementMd = statementMd;
-  }
+    public void setStatementMd(String statementMd) {
+        this.statementMd = statementMd;
+    }
 
-  public String getInputDesc() {
-    return inputDesc;
-  }
+    public String getInputDesc() {
+        return inputDesc;
+    }
 
-  public void setInputDesc(String inputDesc) {
-    this.inputDesc = inputDesc;
-  }
+    public void setInputDesc(String inputDesc) {
+        this.inputDesc = inputDesc;
+    }
 
-  public String getOutputDesc() {
-    return outputDesc;
-  }
+    public String getOutputDesc() {
+        return outputDesc;
+    }
 
-  public void setOutputDesc(String outputDesc) {
-    this.outputDesc = outputDesc;
-  }
+    public void setOutputDesc(String outputDesc) {
+        this.outputDesc = outputDesc;
+    }
 
-  public String getAnswerMd() {
-    return answerMd;
-  }
+    public String getAnswerMd() {
+        return answerMd;
+    }
 
-  public void setAnswerMd(String answerMd) {
-    this.answerMd = answerMd;
-  }
+    public void setAnswerMd(String answerMd) {
+        this.answerMd = answerMd;
+    }
 
-  public Integer getTimeLimitMs() {
-    return timeLimitMs;
-  }
+    public Integer getTimeLimitMs() {
+        return timeLimitMs;
+    }
 
-  public void setTimeLimitMs(Integer timeLimitMs) {
-    this.timeLimitMs = timeLimitMs;
-  }
+    public void setTimeLimitMs(Integer timeLimitMs) {
+        this.timeLimitMs = timeLimitMs;
+    }
 
-  public Integer getMemoryLimitKb() {
-    return memoryLimitKb;
-  }
+    public Integer getMemoryLimitKb() {
+        return memoryLimitKb;
+    }
 
-  public void setMemoryLimitKb(Integer memoryLimitKb) {
-    this.memoryLimitKb = memoryLimitKb;
-  }
+    public void setMemoryLimitKb(Integer memoryLimitKb) {
+        this.memoryLimitKb = memoryLimitKb;
+    }
 
-  public List<String> getLanguages() {
-    return languages;
-  }
+    public List<String> getLanguages() {
+        return languages;
+    }
 
-  public void setLanguages(List<String> languages) {
-    this.languages = languages;
-  }
+    public void setLanguages(List<String> languages) {
+        this.languages = languages;
+    }
 }

@@ -16,17 +16,17 @@ import org.junit.jupiter.api.Test;
  */
 class ProblemPublicDetailResponseTest {
 
-  @Test
-  void publicDetailTypeExcludesHiddenFields() {
-    Set<String> names =
-        Arrays.stream(ProblemPublicDetailResponse.class.getRecordComponents())
-            .map(RecordComponent::getName)
-            .collect(Collectors.toSet());
-    assertTrue(names.contains("samples"));
-    assertTrue(names.contains("statementMd"));
-    assertFalse(names.contains("answerMd"));
-    assertFalse(names.contains("status"));
-    assertFalse(names.contains("createdBy"));
-    assertFalse(names.contains("cases"));
-  }
+    @Test
+    void publicDetailTypeExcludesHiddenFields() {
+        Set<String> names =
+                Arrays.stream(ProblemPublicDetailResponse.class.getRecordComponents())
+                        .map(RecordComponent::getName)
+                        .collect(Collectors.toSet());
+        assertTrue(names.contains("samples"));
+        assertTrue(names.contains("statementMd"));
+        assertFalse(names.contains("answerMd"));
+        assertFalse(names.contains("status"));
+        assertFalse(names.contains("createdBy"));
+        assertFalse(names.contains("cases"));
+    }
 }

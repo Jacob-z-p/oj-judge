@@ -13,7 +13,7 @@ import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoCon
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 public class OjJudgeApiApplication {
 
-  public static void main(String[] args) {
-    SpringApplication.run(OjJudgeApiApplication.class, args);
-  }
+    public static void main(String[] args) {
+        SpringApplication.run(OjJudgeApiApplication.class, args);
+    }
 }

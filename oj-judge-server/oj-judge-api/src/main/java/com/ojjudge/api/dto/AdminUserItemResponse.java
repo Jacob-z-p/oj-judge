@@ -11,77 +11,78 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  */
 public class AdminUserItemResponse {
 
-  @JsonSerialize(using = ToStringSerializer.class)
-  private Long id;
-  private String username;
-  private String nickname;
-  private String role;
-  private String status;
-  private Integer solvedCount;
-  private Integer submitCount;
-  private LocalDateTime createdAt;
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long id;
 
-  public Long getId() {
-    return id;
-  }
+    private String username;
+    private String nickname;
+    private String role;
+    private String status;
+    private Integer solvedCount;
+    private Integer submitCount;
+    private LocalDateTime createdAt;
 
-  public void setId(Long id) {
-    this.id = id;
-  }
+    public Long getId() {
+        return id;
+    }
 
-  public String getUsername() {
-    return username;
-  }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
+    public String getUsername() {
+        return username;
+    }
 
-  public String getNickname() {
-    return nickname;
-  }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-  public void setNickname(String nickname) {
-    this.nickname = nickname;
-  }
+    public String getNickname() {
+        return nickname;
+    }
 
-  public String getRole() {
-    return role;
-  }
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
 
-  public void setRole(String role) {
-    this.role = role;
-  }
+    public String getRole() {
+        return role;
+    }
 
-  public String getStatus() {
-    return status;
-  }
+    public void setRole(String role) {
+        this.role = role;
+    }
 
-  public void setStatus(String status) {
-    this.status = status;
-  }
+    public String getStatus() {
+        return status;
+    }
 
-  public Integer getSolvedCount() {
-    return solvedCount;
-  }
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
-  public void setSolvedCount(Integer solvedCount) {
-    this.solvedCount = solvedCount;
-  }
+    public Integer getSolvedCount() {
+        return solvedCount;
+    }
 
-  public Integer getSubmitCount() {
-    return submitCount;
-  }
+    public void setSolvedCount(Integer solvedCount) {
+        this.solvedCount = solvedCount;
+    }
 
-  public void setSubmitCount(Integer submitCount) {
-    this.submitCount = submitCount;
-  }
+    public Integer getSubmitCount() {
+        return submitCount;
+    }
 
-  public LocalDateTime getCreatedAt() {
-    return createdAt;
-  }
+    public void setSubmitCount(Integer submitCount) {
+        this.submitCount = submitCount;
+    }
 
-  public void setCreatedAt(LocalDateTime createdAt) {
-    this.createdAt = createdAt;
-  }
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }

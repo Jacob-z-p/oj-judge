@@ -13,26 +13,26 @@ import org.junit.jupiter.api.Test;
  */
 class ResultTest {
 
-  @Test
-  void okAndFailFactoriesUseUnifiedEnvelope() {
-    Result<String> success = Result.ok("pong");
-    assertEquals(0, success.getCode());
-    assertEquals("ok", success.getMessage());
-    assertEquals("pong", success.getData());
+    @Test
+    void okAndFailFactoriesUseUnifiedEnvelope() {
+        Result<String> success = Result.ok("pong");
+        assertEquals(0, success.getCode());
+        assertEquals("ok", success.getMessage());
+        assertEquals("pong", success.getData());
 
-    Result<Void> emptySuccess = Result.ok();
-    assertEquals(0, emptySuccess.getCode());
-    assertEquals("ok", emptySuccess.getMessage());
-    assertNull(emptySuccess.getData());
+        Result<Void> emptySuccess = Result.ok();
+        assertEquals(0, emptySuccess.getCode());
+        assertEquals("ok", emptySuccess.getMessage());
+        assertNull(emptySuccess.getData());
 
-    Result<Void> byEnum = Result.fail(ErrorCode.BAD_REQUEST);
-    assertEquals(40000, byEnum.getCode());
-    assertEquals("参数错误", byEnum.getMessage());
-    assertNull(byEnum.getData());
+        Result<Void> byEnum = Result.fail(ErrorCode.BAD_REQUEST);
+        assertEquals(40000, byEnum.getCode());
+        assertEquals("参数错误", byEnum.getMessage());
+        assertNull(byEnum.getData());
 
-    Result<Void> byCode = Result.fail(40000, "参数错误: language 不能为空");
-    assertEquals(40000, byCode.getCode());
-    assertEquals("参数错误: language 不能为空", byCode.getMessage());
-    assertNull(byCode.getData());
-  }
+        Result<Void> byCode = Result.fail(40000, "参数错误: language 不能为空");
+        assertEquals(40000, byCode.getCode());
+        assertEquals("参数错误: language 不能为空", byCode.getMessage());
+        assertNull(byCode.getData());
+    }
 }

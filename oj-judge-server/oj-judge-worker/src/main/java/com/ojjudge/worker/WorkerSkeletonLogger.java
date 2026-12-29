@@ -14,12 +14,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class WorkerSkeletonLogger implements ApplicationRunner {
 
-  static final String STARTED_MESSAGE = "Worker skeleton started, judge consumer not enabled";
+    static final String STARTED_MESSAGE = "Worker skeleton started, judge consumer not enabled";
 
-  private static final Logger log = LoggerFactory.getLogger(WorkerSkeletonLogger.class);
+    private static final Logger log = LoggerFactory.getLogger(WorkerSkeletonLogger.class);
 
-  @Override
-  public void run(ApplicationArguments args) {
-    log.info(STARTED_MESSAGE);
-  }
+    @Override
+    public void run(ApplicationArguments args) {
+        log.info(STARTED_MESSAGE);
+    }
 }

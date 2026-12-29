@@ -16,27 +16,27 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public class TraceIdFilter extends OncePerRequestFilter {
 
-  public static final String HEADER_NAME = "X-Trace-Id";
-  public static final String MDC_KEY = "traceId";
+    public static final String HEADER_NAME = "X-Trace-Id";
+    public static final String MDC_KEY = "traceId";
 
-  @Override
-  protected void doFilterInternal(
-      HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-      throws ServletException, IOException {
-    String traceId = resolveTraceId(request.getHeader(HEADER_NAME));
-    MDC.put(MDC_KEY, traceId);
-    response.setHeader(HEADER_NAME, traceId);
-    try {
-      filterChain.doFilter(request, response);
-    } finally {
-      MDC.remove(MDC_KEY);
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        String traceId = resolveTraceId(request.getHeader(HEADER_NAME));
+        MDC.put(MDC_KEY, traceId);
+        response.setHeader(HEADER_NAME, traceId);
+        try {
+            filterChain.doFilter(request, response);
+        } finally {
+            MDC.remove(MDC_KEY);
+        }
     }
-  }
 
-  static String resolveTraceId(String inbound) {
-    if (inbound == null || inbound.isBlank()) {
-      return UUID.randomUUID().toString().replace("-", "");
+    static String resolveTraceId(String inbound) {
+        if (inbound == null || inbound.isBlank()) {
+            return UUID.randomUUID().toString().replace("-", "");
+        }
+        return inbound.trim();
     }
-    return inbound.trim();
-  }
 }

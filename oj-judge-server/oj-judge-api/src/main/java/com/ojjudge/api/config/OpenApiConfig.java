@@ -14,18 +14,18 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
-  public static final String BEARER_JWT = "bearer-jwt";
+    public static final String BEARER_JWT = "bearer-jwt";
 
-  @Bean
-  public OpenAPI openAPI() {
-    return new OpenAPI()
-        .components(
-            new Components()
-                .addSecuritySchemes(
-                    BEARER_JWT,
-                    new SecurityScheme()
-                        .type(SecurityScheme.Type.HTTP)
-                        .scheme("bearer")
-                        .bearerFormat("JWT")));
-  }
+    @Bean
+    public OpenAPI openAPI() {
+        return new OpenAPI()
+                .components(
+                        new Components()
+                                .addSecuritySchemes(
+                                        BEARER_JWT,
+                                        new SecurityScheme()
+                                                .type(SecurityScheme.Type.HTTP)
+                                                .scheme("bearer")
+                                                .bearerFormat("JWT")));
+    }
 }

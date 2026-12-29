@@ -18,30 +18,30 @@ import org.springframework.stereotype.Service;
 @Service
 public class JwtTokenService {
 
-  private final JwtEncoder jwtEncoder;
-  private final long accessTtlSeconds;
+    private final JwtEncoder jwtEncoder;
+    private final long accessTtlSeconds;
 
-  public JwtTokenService(
-      JwtEncoder jwtEncoder, @Value("${jwt.access-ttl-seconds:1800}") long accessTtlSeconds) {
-    this.jwtEncoder = jwtEncoder;
-    this.accessTtlSeconds = accessTtlSeconds;
-  }
+    public JwtTokenService(
+            JwtEncoder jwtEncoder, @Value("${jwt.access-ttl-seconds:1800}") long accessTtlSeconds) {
+        this.jwtEncoder = jwtEncoder;
+        this.accessTtlSeconds = accessTtlSeconds;
+    }
 
-  public String issueAccessToken(UserEntity user) {
-    Instant now = Instant.now();
-    JwtClaimsSet claims =
-        JwtClaimsSet.builder()
-            .subject(String.valueOf(user.getId()))
-            .issuedAt(now)
-            .expiresAt(now.plusSeconds(accessTtlSeconds))
-            .claim("username", user.getUsername())
-            .claim("role", user.getRole())
-            .build();
-    JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-    return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
-  }
+    public String issueAccessToken(UserEntity user) {
+        Instant now = Instant.now();
+        JwtClaimsSet claims =
+                JwtClaimsSet.builder()
+                        .subject(String.valueOf(user.getId()))
+                        .issuedAt(now)
+                        .expiresAt(now.plusSeconds(accessTtlSeconds))
+                        .claim("username", user.getUsername())
+                        .claim("role", user.getRole())
+                        .build();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
 
-  public long getAccessTtlSeconds() {
-    return accessTtlSeconds;
-  }
+    public long getAccessTtlSeconds() {
+        return accessTtlSeconds;
+    }
 }

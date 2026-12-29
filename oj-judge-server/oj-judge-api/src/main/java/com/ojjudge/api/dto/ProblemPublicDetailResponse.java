@@ -10,18 +10,18 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @author jacobzp
  */
 public record ProblemPublicDetailResponse(
-    @JsonSerialize(using = ToStringSerializer.class) Long id,
-    String title,
-    String slug,
-    String difficulty,
-    List<String> tags,
-    String statementMd,
-    String inputDesc,
-    String outputDesc,
-    List<ProblemSampleResponse> samples,
-    Integer timeLimitMs,
-    Integer memoryLimitKb,
-    List<String> languages,
-    int acceptRate,
-    Integer submitCount,
-    Integer acceptCount) {}
+        @JsonSerialize(using = ToStringSerializer.class) Long id,
+        String title,
+        String slug,
+        String difficulty,
+        List<String> tags,
+        String statementMd,
+        String inputDesc,
+        String outputDesc,
+        List<ProblemSampleResponse> samples,
+        Integer timeLimitMs,
+        Integer memoryLimitKb,
+        List<String> languages,
+        int acceptRate,
+        Integer submitCount,
+        Integer acceptCount) {}

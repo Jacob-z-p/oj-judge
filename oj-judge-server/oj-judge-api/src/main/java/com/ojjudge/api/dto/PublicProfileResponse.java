@@ -10,59 +10,60 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  */
 public class PublicProfileResponse {
 
-  @JsonSerialize(using = ToStringSerializer.class)
-  private Long id;
-  private String username;
-  private String nickname;
-  private String bio;
-  private Integer solvedCount;
-  private Integer submitCount;
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long id;
 
-  public Long getId() {
-    return id;
-  }
+    private String username;
+    private String nickname;
+    private String bio;
+    private Integer solvedCount;
+    private Integer submitCount;
 
-  public void setId(Long id) {
-    this.id = id;
-  }
+    public Long getId() {
+        return id;
+    }
 
-  public String getUsername() {
-    return username;
-  }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
+    public String getUsername() {
+        return username;
+    }
 
-  public String getNickname() {
-    return nickname;
-  }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-  public void setNickname(String nickname) {
-    this.nickname = nickname;
-  }
+    public String getNickname() {
+        return nickname;
+    }
 
-  public String getBio() {
-    return bio;
-  }
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
 
-  public void setBio(String bio) {
-    this.bio = bio;
-  }
+    public String getBio() {
+        return bio;
+    }
 
-  public Integer getSolvedCount() {
-    return solvedCount;
-  }
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
 
-  public void setSolvedCount(Integer solvedCount) {
-    this.solvedCount = solvedCount;
-  }
+    public Integer getSolvedCount() {
+        return solvedCount;
+    }
 
-  public Integer getSubmitCount() {
-    return submitCount;
-  }
+    public void setSolvedCount(Integer solvedCount) {
+        this.solvedCount = solvedCount;
+    }
 
-  public void setSubmitCount(Integer submitCount) {
-    this.submitCount = submitCount;
-  }
+    public Integer getSubmitCount() {
+        return submitCount;
+    }
+
+    public void setSubmitCount(Integer submitCount) {
+        this.submitCount = submitCount;
+    }
 }

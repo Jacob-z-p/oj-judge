@@ -23,26 +23,26 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Problem")
 public class ProblemController {
 
-  private final ProblemService problemService;
+    private final ProblemService problemService;
 
-  public ProblemController(ProblemService problemService) {
-    this.problemService = problemService;
-  }
+    public ProblemController(ProblemService problemService) {
+        this.problemService = problemService;
+    }
 
-  @GetMapping
-  @Operation(summary = "公开题目分页")
-  public Result<PageResult<ProblemPublicListItem>> list(
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer pageSize,
-      @RequestParam(required = false) String keyword,
-      @RequestParam(required = false) String tag,
-      @RequestParam(required = false) String difficulty) {
-    return Result.ok(problemService.listPublic(page, pageSize, keyword, tag, difficulty));
-  }
+    @GetMapping
+    @Operation(summary = "公开题目分页")
+    public Result<PageResult<ProblemPublicListItem>> list(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer pageSize,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String tag,
+            @RequestParam(required = false) String difficulty) {
+        return Result.ok(problemService.listPublic(page, pageSize, keyword, tag, difficulty));
+    }
 
-  @GetMapping("/{id}")
-  @Operation(summary = "公开题目详情")
-  public Result<ProblemPublicDetailResponse> detail(@PathVariable long id) {
-    return Result.ok(problemService.getPublicDetail(id));
-  }
+    @GetMapping("/{id}")
+    @Operation(summary = "公开题目详情")
+    public Result<ProblemPublicDetailResponse> detail(@PathVariable long id) {
+        return Result.ok(problemService.getPublicDetail(id));
+    }
 }

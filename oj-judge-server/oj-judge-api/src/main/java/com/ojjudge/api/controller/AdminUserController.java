@@ -28,28 +28,28 @@ import org.springframework.web.bind.annotation.RestController;
 @SecurityRequirement(name = OpenApiConfig.BEARER_JWT)
 public class AdminUserController {
 
-  private final AdminUserService adminUserService;
+    private final AdminUserService adminUserService;
 
-  public AdminUserController(AdminUserService adminUserService) {
-    this.adminUserService = adminUserService;
-  }
+    public AdminUserController(AdminUserService adminUserService) {
+        this.adminUserService = adminUserService;
+    }
 
-  @GetMapping
-  @Operation(summary = "用户分页")
-  public Result<PageResult<AdminUserItemResponse>> list(
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer pageSize,
-      @RequestParam(required = false) String keyword,
-      @RequestParam(required = false) String status) {
-    return Result.ok(adminUserService.list(page, pageSize, keyword, status));
-  }
+    @GetMapping
+    @Operation(summary = "用户分页")
+    public Result<PageResult<AdminUserItemResponse>> list(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer pageSize,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status) {
+        return Result.ok(adminUserService.list(page, pageSize, keyword, status));
+    }
 
-  @PatchMapping("/{id}/status")
-  @Operation(summary = "启用或禁用用户")
-  public Result<Void> updateStatus(
-      @PathVariable Long id, @RequestBody UpdateUserStatusRequest request) {
-    String status = request == null ? null : request.getStatus();
-    adminUserService.updateStatus(id, status);
-    return Result.ok();
-  }
+    @PatchMapping("/{id}/status")
+    @Operation(summary = "启用或禁用用户")
+    public Result<Void> updateStatus(
+            @PathVariable Long id, @RequestBody UpdateUserStatusRequest request) {
+        String status = request == null ? null : request.getStatus();
+        adminUserService.updateStatus(id, status);
+        return Result.ok();
+    }
 }

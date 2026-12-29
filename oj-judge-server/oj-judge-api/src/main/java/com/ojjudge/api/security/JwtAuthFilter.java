@@ -27,62 +27,71 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public class JwtAuthFilter extends OncePerRequestFilter {
 
-  static final String STATUS_BANNED = "banned";
+    static final String STATUS_BANNED = "banned";
 
-  private final JwtDecoder jwtDecoder;
-  private final UserMapper userMapper;
+    private final JwtDecoder jwtDecoder;
+    private final UserMapper userMapper;
 
-  public JwtAuthFilter(JwtDecoder jwtDecoder, UserMapper userMapper) {
-    this.jwtDecoder = jwtDecoder;
-    this.userMapper = userMapper;
-  }
+    public JwtAuthFilter(JwtDecoder jwtDecoder, UserMapper userMapper) {
+        this.jwtDecoder = jwtDecoder;
+        this.userMapper = userMapper;
+    }
 
-  @Override
-  protected void doFilterInternal(
-      HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-      throws ServletException, IOException {
-    String token = resolveBearer(request.getHeader(HttpHeaders.AUTHORIZATION));
-    if (token != null) {
-      try {
-        Jwt jwt = jwtDecoder.decode(token);
-        Long userId = parseUserId(jwt.getSubject());
-        if (userId != null) {
-          UserEntity user = userMapper.selectById(userId);
-          if (user != null) {
-            if (STATUS_BANNED.equals(user.getStatus())) {
-              SecurityResponseWriter.write(request, response, ErrorCode.ACCOUNT_BANNED);
-              return;
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        String token = resolveBearer(request.getHeader(HttpHeaders.AUTHORIZATION));
+        if (token != null) {
+            try {
+                Jwt jwt = jwtDecoder.decode(token);
+                Long userId = parseUserId(jwt.getSubject());
+                if (userId != null) {
+                    UserEntity user = userMapper.selectById(userId);
+                    if (user != null) {
+                        if (STATUS_BANNED.equals(user.getStatus())) {
+                            SecurityResponseWriter.write(
+                                    request, response, ErrorCode.ACCOUNT_BANNED);
+                            return;
+                        }
+                        AuthUser principal =
+                                new AuthUser(
+                                        user.getId(),
+                                        user.getUsername(),
+                                        user.getRole(),
+                                        user.getStatus());
+                        UsernamePasswordAuthenticationToken authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                        principal,
+                                        null,
+                                        List.of(
+                                                new SimpleGrantedAuthority(
+                                                        "ROLE_" + user.getRole())));
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
+                }
+            } catch (JwtException | IllegalArgumentException ignored) {
+                // 无效 token 按未登录处理；公开接口继续匿名访问。
             }
-            AuthUser principal =
-                new AuthUser(user.getId(), user.getUsername(), user.getRole(), user.getStatus());
-            UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(
-                    principal, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole())));
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-          }
         }
-      } catch (JwtException | IllegalArgumentException ignored) {
-        // 无效 token 按未登录处理；公开接口继续匿名访问。
-      }
+        filterChain.doFilter(request, response);
     }
-    filterChain.doFilter(request, response);
-  }
 
-  static String resolveBearer(String header) {
-    if (header == null || header.isBlank()) {
-      return null;
+    static String resolveBearer(String header) {
+        if (header == null || header.isBlank()) {
+            return null;
+        }
+        if (header.length() < 8 || !header.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            return null;
+        }
+        String token = header.substring(7).trim();
+        return token.isEmpty() ? null : token;
     }
-    if (header.length() < 8 || !header.regionMatches(true, 0, "Bearer ", 0, 7)) {
-      return null;
-    }
-    String token = header.substring(7).trim();
-    return token.isEmpty() ? null : token;
-  }
 
-  private static Long parseUserId(String subject) {
-    if (subject == null || subject.isBlank()) {
-      return null;
+    private static Long parseUserId(String subject) {
+        if (subject == null || subject.isBlank()) {
+            return null;
+        }
+        return Long.parseLong(subject);
     }
-    return Long.parseLong(subject);
-  }
 }

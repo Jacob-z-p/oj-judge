@@ -10,50 +10,51 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  */
 public class RegisterResponse {
 
-  @JsonSerialize(using = ToStringSerializer.class)
-  private Long id;
-  private String username;
-  private String nickname;
-  private String role;
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long id;
 
-  public RegisterResponse() {}
+    private String username;
+    private String nickname;
+    private String role;
 
-  public RegisterResponse(Long id, String username, String nickname, String role) {
-    this.id = id;
-    this.username = username;
-    this.nickname = nickname;
-    this.role = role;
-  }
+    public RegisterResponse() {}
 
-  public Long getId() {
-    return id;
-  }
+    public RegisterResponse(Long id, String username, String nickname, String role) {
+        this.id = id;
+        this.username = username;
+        this.nickname = nickname;
+        this.role = role;
+    }
 
-  public void setId(Long id) {
-    this.id = id;
-  }
+    public Long getId() {
+        return id;
+    }
 
-  public String getUsername() {
-    return username;
-  }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
+    public String getUsername() {
+        return username;
+    }
 
-  public String getNickname() {
-    return nickname;
-  }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
-  public void setNickname(String nickname) {
-    this.nickname = nickname;
-  }
+    public String getNickname() {
+        return nickname;
+    }
 
-  public String getRole() {
-    return role;
-  }
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
 
-  public void setRole(String role) {
-    this.role = role;
-  }
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
 }

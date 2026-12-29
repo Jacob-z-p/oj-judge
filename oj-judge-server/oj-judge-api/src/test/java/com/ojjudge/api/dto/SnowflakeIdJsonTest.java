@@ -12,20 +12,20 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class SnowflakeIdJsonTest {
 
-  private final JsonMapper mapper = JsonMapper.builder().build();
+    private final JsonMapper mapper = JsonMapper.builder().build();
 
-  @Test
-  void problemIdSerializesAsString() throws Exception {
-    String json = mapper.writeValueAsString(new ProblemIdResponse(2137876024953491457L));
-    assertTrue(json.contains("\"id\":\"2137876024953491457\""), json);
-  }
+    @Test
+    void problemIdSerializesAsString() throws Exception {
+        String json = mapper.writeValueAsString(new ProblemIdResponse(2137876024953491457L));
+        assertTrue(json.contains("\"id\":\"2137876024953491457\""), json);
+    }
 
-  @Test
-  void userProfileIdSerializesAsString() throws Exception {
-    UserProfileResponse profile = new UserProfileResponse();
-    profile.setId(2137876021975535618L);
-    profile.setUsername("alice");
-    String json = mapper.writeValueAsString(profile);
-    assertTrue(json.contains("\"id\":\"2137876021975535618\""), json);
-  }
+    @Test
+    void userProfileIdSerializesAsString() throws Exception {
+        UserProfileResponse profile = new UserProfileResponse();
+        profile.setId(2137876021975535618L);
+        profile.setUsername("alice");
+        String json = mapper.writeValueAsString(profile);
+        assertTrue(json.contains("\"id\":\"2137876021975535618\""), json);
+    }
 }

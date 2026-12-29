@@ -12,23 +12,24 @@ import org.springframework.security.core.context.SecurityContextHolder;
  */
 public final class CurrentUser {
 
-  private CurrentUser() {}
+    private CurrentUser() {}
 
-  /** 返回当前登录用户；未登录时抛出 {@code 40100}。 */
-  public static AuthUser require() {
-    AuthUser user = find();
-    if (user == null) {
-      throw new BizException(ErrorCode.UNAUTHORIZED);
+    /** 返回当前登录用户；未登录时抛出 {@code 40100}。 */
+    public static AuthUser require() {
+        AuthUser user = find();
+        if (user == null) {
+            throw new BizException(ErrorCode.UNAUTHORIZED);
+        }
+        return user;
     }
-    return user;
-  }
 
-  /** 返回当前登录用户；未登录时返回 {@code null}。 */
-  public static AuthUser find() {
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    if (authentication == null || !(authentication.getPrincipal() instanceof AuthUser authUser)) {
-      return null;
+    /** 返回当前登录用户；未登录时返回 {@code null}。 */
+    public static AuthUser find() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || !(authentication.getPrincipal() instanceof AuthUser authUser)) {
+            return null;
+        }
+        return authUser;
     }
-    return authUser;
-  }
 }

@@ -20,18 +20,18 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "System")
 public class PingController {
 
-  private final Environment environment;
+    private final Environment environment;
 
-  public PingController(Environment environment) {
-    this.environment = environment;
-  }
+    public PingController(Environment environment) {
+        this.environment = environment;
+    }
 
-  @GetMapping("/ping")
-  @Operation(summary = "健康探测用 Ping")
-  public Result<PingResponse> ping() {
-    String[] profiles = environment.getActiveProfiles();
-    String profile = profiles.length == 0 ? "api" : String.join(",", profiles);
-    String time = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString();
-    return Result.ok(new PingResponse("oj-judge-api", profile, time));
-  }
+    @GetMapping("/ping")
+    @Operation(summary = "健康探测用 Ping")
+    public Result<PingResponse> ping() {
+        String[] profiles = environment.getActiveProfiles();
+        String profile = profiles.length == 0 ? "api" : String.join(",", profiles);
+        String time = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString();
+        return Result.ok(new PingResponse("oj-judge-api", profile, time));
+    }
 }

@@ -12,42 +12,42 @@ import com.ojjudge.api.entity.UserEntity;
  */
 public final class UserViews {
 
-  private UserViews() {}
+    private UserViews() {}
 
-  public static UserProfileResponse toProfile(UserEntity user) {
-    UserProfileResponse response = new UserProfileResponse();
-    response.setId(user.getId());
-    response.setUsername(user.getUsername());
-    response.setNickname(user.getNickname());
-    response.setBio(user.getBio() == null ? "" : user.getBio());
-    response.setRole(user.getRole());
-    response.setStatus(user.getStatus());
-    response.setSolvedCount(user.getSolvedCount() == null ? 0 : user.getSolvedCount());
-    response.setSubmitCount(user.getSubmitCount() == null ? 0 : user.getSubmitCount());
-    return response;
-  }
+    public static UserProfileResponse toProfile(UserEntity user) {
+        UserProfileResponse response = new UserProfileResponse();
+        response.setId(user.getId());
+        response.setUsername(user.getUsername());
+        response.setNickname(user.getNickname());
+        response.setBio(user.getBio() == null ? "" : user.getBio());
+        response.setRole(user.getRole());
+        response.setStatus(user.getStatus());
+        response.setSolvedCount(user.getSolvedCount() == null ? 0 : user.getSolvedCount());
+        response.setSubmitCount(user.getSubmitCount() == null ? 0 : user.getSubmitCount());
+        return response;
+    }
 
-  public static PublicProfileResponse toPublicProfile(UserEntity user) {
-    PublicProfileResponse response = new PublicProfileResponse();
-    response.setId(user.getId());
-    response.setUsername(user.getUsername());
-    response.setNickname(user.getNickname());
-    response.setBio(user.getBio() == null ? "" : user.getBio());
-    response.setSolvedCount(user.getSolvedCount() == null ? 0 : user.getSolvedCount());
-    response.setSubmitCount(user.getSubmitCount() == null ? 0 : user.getSubmitCount());
-    return response;
-  }
+    public static PublicProfileResponse toPublicProfile(UserEntity user) {
+        PublicProfileResponse response = new PublicProfileResponse();
+        response.setId(user.getId());
+        response.setUsername(user.getUsername());
+        response.setNickname(user.getNickname());
+        response.setBio(user.getBio() == null ? "" : user.getBio());
+        response.setSolvedCount(user.getSolvedCount() == null ? 0 : user.getSolvedCount());
+        response.setSubmitCount(user.getSubmitCount() == null ? 0 : user.getSubmitCount());
+        return response;
+    }
 
-  public static AdminUserItemResponse toAdminItem(UserEntity user) {
-    AdminUserItemResponse response = new AdminUserItemResponse();
-    response.setId(user.getId());
-    response.setUsername(user.getUsername());
-    response.setNickname(user.getNickname());
-    response.setRole(user.getRole());
-    response.setStatus(user.getStatus());
-    response.setSolvedCount(user.getSolvedCount() == null ? 0 : user.getSolvedCount());
-    response.setSubmitCount(user.getSubmitCount() == null ? 0 : user.getSubmitCount());
-    response.setCreatedAt(user.getCreatedAt());
-    return response;
-  }
+    public static AdminUserItemResponse toAdminItem(UserEntity user) {
+        AdminUserItemResponse response = new AdminUserItemResponse();
+        response.setId(user.getId());
+        response.setUsername(user.getUsername());
+        response.setNickname(user.getNickname());
+        response.setRole(user.getRole());
+        response.setStatus(user.getStatus());
+        response.setSolvedCount(user.getSolvedCount() == null ? 0 : user.getSolvedCount());
+        response.setSubmitCount(user.getSubmitCount() == null ? 0 : user.getSubmitCount());
+        response.setCreatedAt(user.getCreatedAt());
+        return response;
+    }
 }

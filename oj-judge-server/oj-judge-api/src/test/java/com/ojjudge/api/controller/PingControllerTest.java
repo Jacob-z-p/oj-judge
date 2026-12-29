@@ -23,26 +23,25 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest(PingController.class)
 @Import({
-  SecurityConfig.class,
-  JwtConfig.class,
-  RestAuthEntryPoint.class,
-  RestAccessDeniedHandler.class
+    SecurityConfig.class,
+    JwtConfig.class,
+    RestAuthEntryPoint.class,
+    RestAccessDeniedHandler.class
 })
 class PingControllerTest {
 
-  @Autowired private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-  @MockitoBean private UserMapper userMapper;
+    @MockitoBean private UserMapper userMapper;
 
-  @Test
-  void pingReturnsUnifiedSuccessEnvelope() throws Exception {
-    mockMvc
-        .perform(get("/api/ping"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.code").value(0))
-        .andExpect(jsonPath("$.message").value("ok"))
-        .andExpect(jsonPath("$.data.service").value("oj-judge-api"))
-        .andExpect(jsonPath("$.data.profile").isNotEmpty())
-        .andExpect(jsonPath("$.data.time").isNotEmpty());
-  }
+    @Test
+    void pingReturnsUnifiedSuccessEnvelope() throws Exception {
+        mockMvc.perform(get("/api/ping"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.message").value("ok"))
+                .andExpect(jsonPath("$.data.service").value("oj-judge-api"))
+                .andExpect(jsonPath("$.data.profile").isNotEmpty())
+                .andExpect(jsonPath("$.data.time").isNotEmpty());
+    }
 }

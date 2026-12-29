@@ -29,44 +29,44 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Auth")
 public class AuthController {
 
-  private final AuthService authService;
+    private final AuthService authService;
 
-  public AuthController(AuthService authService) {
-    this.authService = authService;
-  }
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
-  @PostMapping("/register")
-  @Operation(summary = "注册")
-  public Result<RegisterResponse> register(@RequestBody RegisterRequest request) {
-    return Result.ok(authService.register(request));
-  }
+    @PostMapping("/register")
+    @Operation(summary = "注册")
+    public Result<RegisterResponse> register(@RequestBody RegisterRequest request) {
+        return Result.ok(authService.register(request));
+    }
 
-  @PostMapping("/login")
-  @Operation(summary = "登录")
-  public Result<TokenResponse> login(@RequestBody LoginRequest request) {
-    return Result.ok(authService.login(request));
-  }
+    @PostMapping("/login")
+    @Operation(summary = "登录")
+    public Result<TokenResponse> login(@RequestBody LoginRequest request) {
+        return Result.ok(authService.login(request));
+    }
 
-  @PostMapping("/refresh")
-  @Operation(summary = "刷新令牌")
-  public Result<TokenResponse> refresh(@RequestBody RefreshRequest request) {
-    String refreshToken = request == null ? null : request.getRefreshToken();
-    return Result.ok(authService.refresh(refreshToken));
-  }
+    @PostMapping("/refresh")
+    @Operation(summary = "刷新令牌")
+    public Result<TokenResponse> refresh(@RequestBody RefreshRequest request) {
+        String refreshToken = request == null ? null : request.getRefreshToken();
+        return Result.ok(authService.refresh(refreshToken));
+    }
 
-  @PostMapping("/logout")
-  @Operation(summary = "退出登录")
-  @SecurityRequirement(name = OpenApiConfig.BEARER_JWT)
-  public Result<Void> logout(@RequestBody(required = false) LogoutRequest request) {
-    String refreshToken = request == null ? null : request.getRefreshToken();
-    authService.logout(refreshToken);
-    return Result.ok();
-  }
+    @PostMapping("/logout")
+    @Operation(summary = "退出登录")
+    @SecurityRequirement(name = OpenApiConfig.BEARER_JWT)
+    public Result<Void> logout(@RequestBody(required = false) LogoutRequest request) {
+        String refreshToken = request == null ? null : request.getRefreshToken();
+        authService.logout(refreshToken);
+        return Result.ok();
+    }
 
-  @GetMapping("/me")
-  @Operation(summary = "当前用户")
-  @SecurityRequirement(name = OpenApiConfig.BEARER_JWT)
-  public Result<UserProfileResponse> me() {
-    return Result.ok(authService.me());
-  }
+    @GetMapping("/me")
+    @Operation(summary = "当前用户")
+    @SecurityRequirement(name = OpenApiConfig.BEARER_JWT)
+    public Result<UserProfileResponse> me() {
+        return Result.ok(authService.me());
+    }
 }

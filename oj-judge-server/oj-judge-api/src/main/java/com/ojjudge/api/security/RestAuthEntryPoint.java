@@ -16,12 +16,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class RestAuthEntryPoint implements AuthenticationEntryPoint {
 
-  @Override
-  public void commence(
-      HttpServletRequest request,
-      HttpServletResponse response,
-      AuthenticationException authException)
-      throws IOException {
-    SecurityResponseWriter.write(request, response, ErrorCode.UNAUTHORIZED);
-  }
+    @Override
+    public void commence(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            AuthenticationException authException)
+            throws IOException {
+        SecurityResponseWriter.write(request, response, ErrorCode.UNAUTHORIZED);
+    }
 }

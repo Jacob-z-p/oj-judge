@@ -26,37 +26,35 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest(AdminProblemController.class)
 @Import({
-  SecurityConfig.class,
-  JwtConfig.class,
-  RestAuthEntryPoint.class,
-  RestAccessDeniedHandler.class
+    SecurityConfig.class,
+    JwtConfig.class,
+    RestAuthEntryPoint.class,
+    RestAccessDeniedHandler.class
 })
 class AdminProblemControllerTest {
 
-  @Autowired private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-  @MockitoBean private AdminProblemService adminProblemService;
-  @MockitoBean private UserMapper userMapper;
+    @MockitoBean private AdminProblemService adminProblemService;
+    @MockitoBean private UserMapper userMapper;
 
-  @Test
-  void listWithoutLoginReturnsUnauthorized() throws Exception {
-    mockMvc
-        .perform(get("/api/admin/problems"))
-        .andExpect(status().isUnauthorized())
-        .andExpect(jsonPath("$.code").value(40100));
-  }
+    @Test
+    void listWithoutLoginReturnsUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/admin/problems"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value(40100));
+    }
 
-  @Test
-  void createWithoutLoginReturnsUnauthorized() throws Exception {
-    mockMvc
-        .perform(
-            post("/api/admin/problems")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(
-                    """
-                    {"title":"A+B","difficulty":"easy","statementMd":"求两数之和"}
-                    """))
-        .andExpect(status().isUnauthorized())
-        .andExpect(jsonPath("$.code").value(40100));
-  }
+    @Test
+    void createWithoutLoginReturnsUnauthorized() throws Exception {
+        mockMvc.perform(
+                        post("/api/admin/problems")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                        {"title":"A+B","difficulty":"easy","statementMd":"求两数之和"}
+                                        """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value(40100));
+    }
 }
