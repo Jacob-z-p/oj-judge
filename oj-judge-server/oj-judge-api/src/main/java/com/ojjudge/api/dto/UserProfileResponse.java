@@ -1,0 +1,82 @@
+package com.ojjudge.api.dto;
+
+/**
+ * 当前用户资料。不含密码哈希。
+ *
+ * @author jacobzp
+ */
+public class UserProfileResponse {
+
+  private Long id;
+  private String username;
+  private String nickname;
+  private String bio;
+  private String role;
+  private String status;
+  private Integer solvedCount;
+  private Integer submitCount;
+
+  public Long getId() {
+    return id;
+  }
+
+  public void setId(Long id) {
+    this.id = id;
+  }
+
+  public String getUsername() {
+    return username;
+  }
+
+  public void setUsername(String username) {
+    this.username = username;
+  }
+
+  public String getNickname() {
+    return nickname;
+  }
+
+  public void setNickname(String nickname) {
+    this.nickname = nickname;
+  }
+
+  public String getBio() {
+    return bio;
+  }
+
+  public void setBio(String bio) {
+    this.bio = bio;
+  }
+
+  public String getRole() {
+    return role;
+  }
+
+  public void setRole(String role) {
+    this.role = role;
+  }
+
+  public String getStatus() {
+    return status;
+  }
+
+  public void setStatus(String status) {
+    this.status = status;
+  }
+
+  public Integer getSolvedCount() {
+    return solvedCount;
+  }
+
+  public void setSolvedCount(Integer solvedCount) {
+    this.solvedCount = solvedCount;
+  }
+
+  public Integer getSubmitCount() {
+    return submitCount;
+  }
+
+  public void setSubmitCount(Integer submitCount) {
+    this.submitCount = submitCount;
+  }
+}

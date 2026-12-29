@@ -18,6 +18,8 @@ class DefaultSecretWarningTest {
     assertTrue(DefaultSecretWarning.isPlaceholder(""));
     assertTrue(DefaultSecretWarning.isPlaceholder("  "));
     assertTrue(DefaultSecretWarning.isPlaceholder("CHANGE_ME_IN_ENV"));
-    assertFalse(DefaultSecretWarning.isPlaceholder("dev_jwt_secret_change_me"));
+    assertTrue(DefaultSecretWarning.isPlaceholder("dev_jwt_secret_change_me"));
+    assertTrue(DefaultSecretWarning.isPlaceholder("dev_jwt_secret_change_me_32bytes"));
+    assertFalse(DefaultSecretWarning.isPlaceholder("prod_jwt_secret_value_32bytes_ok"));
   }
 }

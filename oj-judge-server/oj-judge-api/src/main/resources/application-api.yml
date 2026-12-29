@@ -31,9 +31,17 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
-# 预留给后续阶段；P0 不校验这些值。
+# JWT HS256：secret 的 UTF-8 长度必须不少于 32 字节，否则 API 拒绝启动。
 jwt:
-  secret: ${JWT_SECRET:CHANGE_ME_IN_ENV}
+  secret: ${JWT_SECRET:dev_jwt_secret_change_me_32bytes}
+  access-ttl-seconds: 1800
+  refresh-ttl-seconds: 604800
+
+oj:
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:admin_change_me}
+
 internal:
   token: ${INTERNAL_TOKEN:CHANGE_ME_IN_ENV}
 sandbox:
