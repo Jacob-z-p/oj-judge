@@ -27,7 +27,7 @@ final class ProblemMappings {
                 entity.getTitle(),
                 entity.getDifficulty(),
                 ProblemRules.copyOrEmpty(entity.getTags()),
-                ProblemRules.ACCEPT_RATE_P1,
+                ProblemRules.acceptRate(entity.getAcceptCount(), entity.getSubmitCount()),
                 zeroIfNull(entity.getSubmitCount()),
                 zeroIfNull(entity.getAcceptCount()));
     }
@@ -46,13 +46,14 @@ final class ProblemMappings {
                 entity.getTimeLimitMs(),
                 entity.getMemoryLimitKb(),
                 ProblemRules.copyOrEmpty(entity.getLanguages()),
-                ProblemRules.ACCEPT_RATE_P1,
+                ProblemRules.acceptRate(entity.getAcceptCount(), entity.getSubmitCount()),
                 zeroIfNull(entity.getSubmitCount()),
                 zeroIfNull(entity.getAcceptCount()));
     }
 
     /**
      * 将ProblemEntity包装成AdminProblemListItem
+     *
      * @param entity problem表实体类
      * @return 管理员查看的题目列表包装类
      */
@@ -96,7 +97,7 @@ final class ProblemMappings {
                 entity.getStatus(),
                 zeroIfNull(entity.getSubmitCount()),
                 zeroIfNull(entity.getAcceptCount()),
-                ProblemRules.ACCEPT_RATE_P1,
+                ProblemRules.acceptRate(entity.getAcceptCount(), entity.getSubmitCount()),
                 entity.getCreatedBy(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),

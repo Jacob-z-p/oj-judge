@@ -1,6 +1,8 @@
 package com.ojjudge.api.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.time.LocalDateTime;
@@ -13,55 +15,43 @@ import java.time.LocalDateTime;
 @TableName("`user`")
 public class UserEntity {
 
-    /**
-     * 主键，雪花ID
-     */
+    /** 主键，雪花ID */
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
-    /**
-     * 用户名(唯一)
-     */
+    /** 用户名(唯一) */
     private String username;
-    /**
-     * 密码哈希 - Bcrypt
-     */
+
+    /** 密码哈希 - Bcrypt */
     private String passwordHash;
-    /**
-     * 昵称
-     */
+
+    /** 昵称 */
     private String nickname;
-    /**
-     * 用户简介
-     */
+
+    /** 用户简介 */
     private String bio;
-    /**
-     * 角色：user / admin
-     */
+
+    /** 角色：user / admin */
     private String role;
-    /**
-     * 状态：active / banned
-     */
+
+    /** 状态：active / banned */
     private String status;
-    /**
-     * 通过题数
-     */
+
+    /** 通过题数。仅允许 Worker 原子累加，实体更新不写回该列。 */
+    @TableField(updateStrategy = FieldStrategy.NEVER)
     private Integer solvedCount;
-    /**
-     * 提交题数
-     */
+
+    /** 提交题数。仅允许 Worker 原子累加，实体更新不写回该列。 */
+    @TableField(updateStrategy = FieldStrategy.NEVER)
     private Integer submitCount;
-    /**
-     * 创建时间
-     */
+
+    /** 创建时间 */
     private LocalDateTime createdAt;
-    /**
-     * 更新时间
-     */
+
+    /** 更新时间 */
     private LocalDateTime updatedAt;
-    /**
-     * 逻辑删除：0 未删除，1 已删除
-     */
+
+    /** 逻辑删除：0 未删除，1 已删除 */
     private Integer deleted;
 
     public Long getId() {

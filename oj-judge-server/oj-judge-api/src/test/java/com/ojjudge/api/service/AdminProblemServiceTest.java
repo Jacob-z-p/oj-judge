@@ -111,6 +111,23 @@ class AdminProblemServiceTest {
         verify(problemCaseMapper, never()).delete(any(Wrapper.class));
     }
 
+    @Test
+    void saveCasesRejectsOversizedInput() {
+        when(problemMapper.selectById(2001L)).thenReturn(draftProblem());
+        ProblemCaseSaveItem item = new ProblemCaseSaveItem();
+        item.setSeq(1);
+        item.setInputData("a".repeat(8 * 1024 * 1024 + 1));
+        item.setOutputData("1\n");
+        ProblemCasesSaveRequest request = new ProblemCasesSaveRequest();
+        request.setCases(List.of(item));
+
+        BizException ex =
+                assertThrows(
+                        BizException.class, () -> adminProblemService.saveCases(2001L, request));
+        assertEquals(ErrorCode.BAD_REQUEST, ex.getErrorCode());
+        verify(problemCaseMapper, never()).delete(any(Wrapper.class));
+    }
+
     private static ProblemEntity draftProblem() {
         ProblemEntity entity = new ProblemEntity();
         entity.setId(2001L);

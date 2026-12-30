@@ -16,6 +16,8 @@ import com.ojjudge.api.mapper.ProblemMapper;
 import com.ojjudge.common.api.PageResult;
 import com.ojjudge.common.error.BizException;
 import com.ojjudge.common.error.ErrorCode;
+import com.ojjudge.common.judge.JudgeLimits;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -51,6 +53,7 @@ public class AdminProblemService {
 
     /**
      * 查询管理端题目列表
+     *
      * @param page page
      * @param pageSize pageSize
      * @param keyword 关键词
@@ -78,7 +81,8 @@ public class AdminProblemService {
         if (statusFilter != null) {
             wrapper.eq(ProblemEntity::getStatus, statusFilter); // = statusFilter
         }
-        wrapper.orderByDesc(ProblemEntity::getUpdatedAt).orderByDesc(ProblemEntity::getId); // 更新时间+ID
+        wrapper.orderByDesc(ProblemEntity::getUpdatedAt)
+                .orderByDesc(ProblemEntity::getId); // 更新时间+ID
 
         // 查询problem表并包装到ProblemEntity中
         Page<ProblemEntity> result = problemMapper.selectPage(new Page<>(current, size), wrapper);
@@ -92,6 +96,7 @@ public class AdminProblemService {
 
     /**
      * 根据ID获取题目详细信息
+     *
      * @param id 题目ID
      * @return AdminProblemDetailResponse
      */
@@ -200,6 +205,7 @@ public class AdminProblemService {
 
     /**
      * 根据ID查询problem表
+     *
      * @param id 题目ID
      * @return ProblemEntity
      */
@@ -281,6 +287,27 @@ public class AdminProblemService {
                 throw new BizException(ErrorCode.BAD_REQUEST, "用例输入输出不能为空");
             }
         }
+        requireCaseSizeLimits(sorted);
         return sorted;
+    }
+
+    private static void requireCaseSizeLimits(List<ProblemCaseSaveItem> cases) {
+        long total = 0;
+        for (ProblemCaseSaveItem item : cases) {
+            int inputBytes = utf8Bytes(item.getInputData());
+            int outputBytes = utf8Bytes(item.getOutputData());
+            if (inputBytes > JudgeLimits.CASE_IO_MAX_BYTES
+                    || outputBytes > JudgeLimits.CASE_IO_MAX_BYTES) {
+                throw new BizException(ErrorCode.BAD_REQUEST, "单条用例输入或输出不能超过 8MB");
+            }
+            total += (long) inputBytes + outputBytes;
+            if (total > JudgeLimits.CASES_TOTAL_MAX_BYTES) {
+                throw new BizException(ErrorCode.BAD_REQUEST, "全部用例输入输出合计不能超过 32MB");
+            }
+        }
+    }
+
+    private static int utf8Bytes(String value) {
+        return value.getBytes(StandardCharsets.UTF_8).length;
     }
 }

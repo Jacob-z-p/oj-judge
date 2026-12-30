@@ -57,7 +57,7 @@ class ProblemServiceTest {
         assertEquals("A+B", detail.title());
         assertEquals(1, detail.samples().size());
         assertEquals("1 2\n", detail.samples().get(0).input());
-        assertEquals(0, detail.acceptRate());
+        assertEquals(0.0d, detail.acceptRate());
     }
 
     @Test
@@ -70,7 +70,7 @@ class ProblemServiceTest {
         PageResult<?> result = problemService.listPublic(1, 20, null, "入门", "easy");
         assertEquals(1, result.getTotal());
         assertEquals(
-                0,
+                0.0d,
                 ((com.ojjudge.api.dto.ProblemPublicListItem) result.getList().get(0)).acceptRate());
     }
 

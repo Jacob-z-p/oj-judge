@@ -22,6 +22,6 @@ public record ProblemPublicDetailResponse(
         Integer timeLimitMs,
         Integer memoryLimitKb,
         List<String> languages,
-        int acceptRate,
+        double acceptRate,
         Integer submitCount,
         Integer acceptCount) {}

@@ -27,7 +27,7 @@ public record AdminProblemDetailResponse(
         String status,
         Integer submitCount,
         Integer acceptCount,
-        int acceptRate,
+        double acceptRate,
         @JsonSerialize(using = ToStringSerializer.class) Long createdBy,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,

@@ -5,7 +5,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ser.std.ToStringSerializer;
 
 /**
- * 公开题目列表项。{@code acceptRate} 在 P1 固定为 0。
+ * 公开题目列表项。{@code acceptRate} 为 0 到 1 的真实通过率。
  *
  * @author jacobzp
  */
@@ -14,6 +14,6 @@ public record ProblemPublicListItem(
         String title,
         String difficulty,
         List<String> tags,
-        int acceptRate,
+        double acceptRate,
         Integer submitCount,
         Integer acceptCount) {}

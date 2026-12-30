@@ -1,7 +1,10 @@
 package com.ojjudge.api.service;
 
+import com.ojjudge.common.enums.JudgeLanguage;
 import com.ojjudge.common.error.BizException;
 import com.ojjudge.common.error.ErrorCode;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -19,17 +22,21 @@ final class ProblemRules {
     static final int MAX_PAGE_SIZE = 50;
     static final int DEFAULT_TIME_LIMIT_MS = 1000;
     static final int DEFAULT_MEMORY_LIMIT_KB = 262144;
-    static final int ACCEPT_RATE_P1 = 0;
-    static final List<String> DEFAULT_LANGUAGES = List.of("cpp", "java", "python", "go");
+    static final List<String> DEFAULT_LANGUAGES =
+            List.of(
+                    JudgeLanguage.cpp.getCode(),
+                    JudgeLanguage.java.getCode(),
+                    JudgeLanguage.python.getCode(),
+                    JudgeLanguage.go.getCode());
 
     private static final Set<String> DIFFICULTIES = Set.of("easy", "medium", "hard");
     private static final Set<String> STATUSES = Set.of("draft", "published", "archived");
-    private static final Set<String> LANGUAGES = Set.of("cpp", "java", "python", "go");
 
     private ProblemRules() {}
 
     /**
      * 校验page
+     *
      * @param page page
      * @return 校验好的page值
      */
@@ -43,11 +50,15 @@ final class ProblemRules {
 
     /**
      * 校验pageSize
+     *
      * @param pageSize pageSize
      * @return 校验好的pageSize值
      */
     static int normalizePageSize(Integer pageSize) {
-        int value = pageSize == null ? DEFAULT_PAGE_SIZE : pageSize; // 如果pageSize为null则默认为DEFAULT_PAGE_SIZE
+        int value =
+                pageSize == null
+                        ? DEFAULT_PAGE_SIZE
+                        : pageSize; // 如果pageSize为null则默认为DEFAULT_PAGE_SIZE
         if (value < 1 || value > MAX_PAGE_SIZE) { // 前端给的信息有问题则抛异常
             throw new BizException(ErrorCode.BAD_REQUEST, "pageSize 必须在 1 到 50 之间");
         }
@@ -56,6 +67,7 @@ final class ProblemRules {
 
     /**
      * 校验difficulty
+     *
      * @param difficulty 难度
      * @return 校验好的difficulty值
      */
@@ -69,6 +81,7 @@ final class ProblemRules {
 
     /**
      * 校验difficulty
+     *
      * @param difficulty 难度
      * @return 校验好的difficulty值
      */
@@ -82,6 +95,7 @@ final class ProblemRules {
 
     /**
      * 校验status
+     *
      * @param status 状态
      * @return 校验好的status值
      */
@@ -131,7 +145,7 @@ final class ProblemRules {
                 throw new BizException(ErrorCode.BAD_REQUEST, "languages 含有空值");
             }
             String normalized = value.toLowerCase(Locale.ROOT);
-            if (!LANGUAGES.contains(normalized)) {
+            if (JudgeLanguage.fromCode(normalized) == null) {
                 throw new BizException(ErrorCode.BAD_REQUEST, "languages 仅支持 cpp、java、python、go");
             }
             unique.add(normalized);
@@ -164,5 +178,17 @@ final class ProblemRules {
 
     static List<String> copyOrEmpty(List<String> values) {
         return values == null ? List.of() : List.copyOf(values);
+    }
+
+    /** 通过率 = accept_count / submit_count，取值 0 到 1，四舍五入保留 4 位小数。提交数为 0 时返回 0。 */
+    static double acceptRate(Integer acceptCount, Integer submitCount) {
+        int submit = submitCount == null ? 0 : submitCount;
+        int accept = acceptCount == null ? 0 : acceptCount;
+        if (submit <= 0) {
+            return 0.0d;
+        }
+        return BigDecimal.valueOf(accept)
+                .divide(BigDecimal.valueOf(submit), 4, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 }

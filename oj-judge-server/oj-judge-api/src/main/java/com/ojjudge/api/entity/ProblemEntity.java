@@ -1,5 +1,6 @@
 package com.ojjudge.api.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -16,96 +17,70 @@ import java.util.List;
 @TableName(value = "problem", autoResultMap = true)
 public class ProblemEntity {
 
-    /**
-     * 主键，雪花ID
-     */
+    /** 主键，雪花ID */
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
-    /**
-     * 标题
-     */
+    /** 标题 */
     private String title;
-    /**
-     * 可选标识
-     */
+
+    /** 可选标识 */
     private String slug;
-    /**
-     * 难度：easy / medium / hard
-     */
+
+    /** 难度：easy / medium / hard */
     private String difficulty;
 
-    /**
-     * 标签数组
-     */
+    /** 标签数组 */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> tags;
 
-    /**
-     * markdown 题面
-     */
+    /** markdown 题面 */
     private String statementMd;
-    /**
-     * 输入说明
-     */
+
+    /** 输入说明 */
     private String inputDesc;
-    /**
-     * 输出说明
-     */
+
+    /** 输出说明 */
     private String outputDesc;
 
-    /**
-     * 对用户可见样例
-     */
+    /** 对用户可见样例 */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<SampleItem> samples;
 
-    /**
-     * 参考说明，仅管理员可见
-     */
+    /** 参考说明，仅管理员可见 */
     private String answerMd;
-    /**
-     * 时间限制，毫秒
-     */
+
+    /** 时间限制，毫秒 */
     private Integer timeLimitMs;
-    /**
-     * 内存限制，KB
-     */
+
+    /** 内存限制，KB */
     private Integer memoryLimitKb;
 
-    /**
-     * 支持语言：cpp / java / python / go
-     */
+    /** 支持语言：cpp / java / python / go */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> languages;
 
-    /**
-     * 状态：draft / published / archived
-     */
+    /** 状态：draft / published / archived */
     private String status;
-    /**
-     * 提交数
-     */
+
+    /** 提交数。仅允许 Worker 原子累加，实体更新不写回该列。 */
+    @TableField(updateStrategy = FieldStrategy.NEVER)
     private Integer submitCount;
-    /**
-     * 通过提交数
-     */
+
+    /** 通过提交数。仅允许 Worker 原子累加，实体更新不写回该列。 */
+    @TableField(updateStrategy = FieldStrategy.NEVER)
     private Integer acceptCount;
-    /**
-     * 创建人用户ID
-     */
+
+    /** 创建人用户ID */
     private Long createdBy;
-    /**
-     * 创建时间
-     */
+
+    /** 创建时间 */
     private LocalDateTime createdAt;
-    /**
-     * 更新时间
-     */
+
+    /** 更新时间 */
     private LocalDateTime updatedAt;
-    /**
-     * 逻辑删除：0 未删除，1 已删除
-     */
+
+    /** 逻辑删除：0 未删除，1 已删除 */
     private Integer deleted;
 
     public Long getId() {
