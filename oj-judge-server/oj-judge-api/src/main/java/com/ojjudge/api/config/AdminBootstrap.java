@@ -41,16 +41,19 @@ public class AdminBootstrap implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        AccountRules.requireUsername(adminUsername);
-        AccountRules.requirePassword(adminPassword);
+        AccountRules.requireUsername(adminUsername);    // 校验用户名
+        AccountRules.requirePassword(adminPassword);    // 校验密码
+        // 根据用户名查询user表
         UserEntity existing =
                 userMapper.selectOne(
                         new LambdaQueryWrapper<UserEntity>()
                                 .eq(UserEntity::getUsername, adminUsername));
+        // 如果用户已经存在则返回
         if (existing != null) {
             log.info("Admin user {} already exists; skip bootstrap overwrite", adminUsername);
             return;
         }
+        // 创建管理员用户
         LocalDateTime now = LocalDateTime.now();
         UserEntity admin = new UserEntity();
         admin.setUsername(adminUsername);
@@ -64,6 +67,7 @@ public class AdminBootstrap implements ApplicationRunner {
         admin.setCreatedAt(now);
         admin.setUpdatedAt(now);
         admin.setDeleted(0);
+        // 将用户插入到user表中
         userMapper.insert(admin);
         log.info("Created bootstrap admin user {}", adminUsername);
     }
