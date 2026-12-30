@@ -49,28 +49,40 @@ public class AdminProblemService {
         this.problemCaseMapper = problemCaseMapper;
     }
 
+    /**
+     * 查询管理端题目列表
+     * @param page page
+     * @param pageSize pageSize
+     * @param keyword 关键词
+     * @param difficulty 难度
+     * @param status 状态
+     * @return PageResult<AdminProblemListItem>
+     */
     @Transactional(readOnly = true)
     public PageResult<AdminProblemListItem> listAdmin(
             Integer page, Integer pageSize, String keyword, String difficulty, String status) {
-        int current = ProblemRules.normalizePage(page);
-        int size = ProblemRules.normalizePageSize(pageSize);
-        String difficultyFilter = ProblemRules.optionalDifficulty(difficulty);
-        String statusFilter = ProblemRules.optionalStatus(status);
-        String keywordFilter = ProblemRules.trimToNull(keyword);
+        int current = ProblemRules.normalizePage(page); // 校验page
+        int size = ProblemRules.normalizePageSize(pageSize); // 校验pageSize
+        String difficultyFilter = ProblemRules.optionalDifficulty(difficulty); // 校验difficulty
+        String statusFilter = ProblemRules.optionalStatus(status); // 校验status
+        String keywordFilter = ProblemRules.trimToNull(keyword); // 校验keyword
 
         LambdaQueryWrapper<ProblemEntity> wrapper = new LambdaQueryWrapper<>();
         if (keywordFilter != null) {
-            wrapper.like(ProblemEntity::getTitle, keywordFilter);
+            wrapper.like(ProblemEntity::getTitle, keywordFilter); // like keyword
         }
         if (difficultyFilter != null) {
-            wrapper.eq(ProblemEntity::getDifficulty, difficultyFilter);
+            System.out.println("进入difficultyFilter");
+            wrapper.eq(ProblemEntity::getDifficulty, difficultyFilter); // = difficultyFilter
         }
         if (statusFilter != null) {
-            wrapper.eq(ProblemEntity::getStatus, statusFilter);
+            wrapper.eq(ProblemEntity::getStatus, statusFilter); // = statusFilter
         }
-        wrapper.orderByDesc(ProblemEntity::getUpdatedAt).orderByDesc(ProblemEntity::getId);
+        wrapper.orderByDesc(ProblemEntity::getUpdatedAt).orderByDesc(ProblemEntity::getId); // 更新时间+ID
 
+        // 查询problem表并包装到ProblemEntity中
         Page<ProblemEntity> result = problemMapper.selectPage(new Page<>(current, size), wrapper);
+        // 将ProblemEntity包装成AdminProblemListItem
         List<AdminProblemListItem> list = new ArrayList<>();
         for (ProblemEntity entity : result.getRecords()) {
             list.add(ProblemMappings.toAdminListItem(entity));
@@ -78,6 +90,11 @@ public class AdminProblemService {
         return PageResult.of(list, result.getTotal(), current, size);
     }
 
+    /**
+     * 根据ID获取题目详细信息
+     * @param id 题目ID
+     * @return AdminProblemDetailResponse
+     */
     @Transactional(readOnly = true)
     public AdminProblemDetailResponse getAdminDetail(long id) {
         ProblemEntity entity = requireProblem(id);
@@ -181,6 +198,11 @@ public class AdminProblemService {
         log.info("Deleted problem id={}", id);
     }
 
+    /**
+     * 根据ID查询problem表
+     * @param id 题目ID
+     * @return ProblemEntity
+     */
     private ProblemEntity requireProblem(long id) {
         ProblemEntity entity = problemMapper.selectById(id);
         if (entity == null) {

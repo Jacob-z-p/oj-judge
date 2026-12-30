@@ -51,6 +51,11 @@ final class ProblemMappings {
                 zeroIfNull(entity.getAcceptCount()));
     }
 
+    /**
+     * 将ProblemEntity包装成AdminProblemListItem
+     * @param entity problem表实体类
+     * @return 管理员查看的题目列表包装类
+     */
     static AdminProblemListItem toAdminListItem(ProblemEntity entity) {
         return new AdminProblemListItem(
                 entity.getId(),

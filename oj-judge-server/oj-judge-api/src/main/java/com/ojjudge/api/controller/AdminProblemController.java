@@ -40,6 +40,15 @@ public class AdminProblemController {
         this.adminProblemService = adminProblemService;
     }
 
+    /**
+     * 管理端题目分页查询
+     * @param page page
+     * @param pageSize pageSize
+     * @param keyword 关键词
+     * @param difficulty 难度
+     * @param status 状态
+     * @return Result<PageResult<AdminProblemListItem>>
+     */
     @GetMapping
     @Operation(summary = "管理端题目分页")
     public Result<PageResult<AdminProblemListItem>> list(

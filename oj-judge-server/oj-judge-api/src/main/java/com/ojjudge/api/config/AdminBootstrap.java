@@ -67,7 +67,7 @@ public class AdminBootstrap implements ApplicationRunner {
         admin.setCreatedAt(now);
         admin.setUpdatedAt(now);
         admin.setDeleted(0);
-        // 将用户插入到user表中
+        // 将用户插入user用户表中
         userMapper.insert(admin);
         log.info("Created bootstrap admin user {}", adminUsername);
     }

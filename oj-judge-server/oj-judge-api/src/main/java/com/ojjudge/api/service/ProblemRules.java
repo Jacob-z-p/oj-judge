@@ -28,22 +28,37 @@ final class ProblemRules {
 
     private ProblemRules() {}
 
+    /**
+     * 校验page
+     * @param page page
+     * @return 校验好的page值
+     */
     static int normalizePage(Integer page) {
-        int value = page == null ? DEFAULT_PAGE : page;
-        if (value < 1) {
+        int value = page == null ? DEFAULT_PAGE : page; // 如果page为null则默认为DEFAULT_PAGE
+        if (value < 1) { // 前端给的信息有问题则抛异常
             throw new BizException(ErrorCode.BAD_REQUEST, "page 必须从 1 开始");
         }
         return value;
     }
 
+    /**
+     * 校验pageSize
+     * @param pageSize pageSize
+     * @return 校验好的pageSize值
+     */
     static int normalizePageSize(Integer pageSize) {
-        int value = pageSize == null ? DEFAULT_PAGE_SIZE : pageSize;
-        if (value < 1 || value > MAX_PAGE_SIZE) {
+        int value = pageSize == null ? DEFAULT_PAGE_SIZE : pageSize; // 如果pageSize为null则默认为DEFAULT_PAGE_SIZE
+        if (value < 1 || value > MAX_PAGE_SIZE) { // 前端给的信息有问题则抛异常
             throw new BizException(ErrorCode.BAD_REQUEST, "pageSize 必须在 1 到 50 之间");
         }
         return value;
     }
 
+    /**
+     * 校验difficulty
+     * @param difficulty 难度
+     * @return 校验好的difficulty值
+     */
     static String requireDifficulty(String difficulty) {
         String value = trimToNull(difficulty);
         if (value == null || !DIFFICULTIES.contains(value)) {
@@ -52,6 +67,11 @@ final class ProblemRules {
         return value;
     }
 
+    /**
+     * 校验difficulty
+     * @param difficulty 难度
+     * @return 校验好的difficulty值
+     */
     static String optionalDifficulty(String difficulty) {
         String value = trimToNull(difficulty);
         if (value == null) {
@@ -60,6 +80,11 @@ final class ProblemRules {
         return requireDifficulty(value);
     }
 
+    /**
+     * 校验status
+     * @param status 状态
+     * @return 校验好的status值
+     */
     static String optionalStatus(String status) {
         String value = trimToNull(status);
         if (value == null) {
