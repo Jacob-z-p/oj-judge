@@ -73,6 +73,7 @@ public class SubmissionService {
      */
     @Transactional
     public SubmissionCreateResponse create(AuthUser user, SubmissionCreateRequest request) {
+        // 校验request是否为空以及其中的各字段
         if (request == null) {
             throw new BizException(ErrorCode.BAD_REQUEST);
         }
@@ -80,32 +81,35 @@ public class SubmissionService {
         JudgeLanguage language = SubmissionRules.requireLanguage(request.getLanguage());
         String code = SubmissionRules.requireCode(request.getCode());
 
+        // 根据问题ID查询problem表中的真实问题信息
         ProblemEntity problem = problemMapper.selectById(problemId);
         if (problem == null || !SubmissionRules.PROBLEM_PUBLISHED.equals(problem.getStatus())) {
             throw new BizException(ErrorCode.NOT_FOUND);
         }
+        // 判断该问题是否支持language.getCode()这种语言
         List<String> allowed = problem.getLanguages() == null ? List.of() : problem.getLanguages();
         if (!allowed.contains(language.getCode())) {
             throw new BizException(ErrorCode.BAD_REQUEST, "该题目不支持此语言");
         }
 
+        // 向submission表插入一条记录
         LocalDateTime now = LocalDateTime.now();
         SubmissionEntity entity = new SubmissionEntity();
         entity.setProblemId(problemId);
         entity.setUserId(user.getId());
         entity.setLanguage(language.getCode());
         entity.setCode(code);
-        entity.setStatus(SubmissionStatus.PENDING.name());
+        entity.setStatus(SubmissionStatus.PENDING.name()); // 凡是通过校验并写入数据库的提交，初始状态都设为"PENDING"
         entity.setRetryCount(0);
-        entity.setDispatchAt(now.plusSeconds(JudgeLimits.DISPATCH_DELAY_SECONDS));
+        entity.setDispatchAt(now.plusSeconds(JudgeLimits.DISPATCH_DELAY_SECONDS)); // 记录补偿投递的时间点
         entity.setCreatedAt(now);
-        submissionMapper.insert(entity);
-        submissionMapper.scheduleDispatch(entity.getId(), JudgeLimits.DISPATCH_DELAY_SECONDS);
+        submissionMapper.insert(entity); // 向submission表插入该记录
+        submissionMapper.scheduleDispatch(entity.getId(), JudgeLimits.DISPATCH_DELAY_SECONDS);// 再次更新dispatchAt字段,保证补偿时间不会算错(统一用mysql的时间)
 
-        Long submissionId = entity.getId();
-        String traceId = MDC.get(TraceIdFilter.MDC_KEY);
-        enqueueAfterCommit(submissionId, traceId);
-        MDC.put(MDC_SUBMISSION_ID, String.valueOf(submissionId));
+        Long submissionId = entity.getId(); // 在插入时,mp会把生成的主键ID回填到entity中
+        String traceId = MDC.get(TraceIdFilter.MDC_KEY); // 拿到本次请求的追踪编号
+        enqueueAfterCommit(submissionId, traceId); // 给当前事务添加一个回调,当事务提交后,自动将判题任务入队
+        MDC.put(MDC_SUBMISSION_ID, String.valueOf(submissionId)); // 把当前提交的ID放进日志上下文,让接下来打印的日志在固定位置自动带上这个ID
         try {
             log.info(
                     "Created submission id={} problemId={} language={}",
@@ -113,6 +117,7 @@ public class SubmissionService {
                     problemId,
                     language.getCode());
         } finally {
+            // 清理mdc
             MDC.remove(MDC_SUBMISSION_ID);
         }
         return new SubmissionCreateResponse(submissionId, SubmissionStatus.PENDING.name());
@@ -128,6 +133,7 @@ public class SubmissionService {
             String status,
             String language,
             String verdict) {
+        // 校验各字段
         int current = SubmissionRules.normalizePage(page);
         int size = SubmissionRules.normalizePageSize(pageSize);
         Long problemFilter = SubmissionRules.optionalPositiveId(problemId, "problemId");
@@ -135,11 +141,13 @@ public class SubmissionService {
         String languageFilter = SubmissionRules.optionalLanguage(language);
         String verdictFilter = SubmissionRules.optionalVerdict(verdict);
 
+        // 构造mp的条件构造器
         LambdaQueryWrapper<SubmissionEntity> wrapper = listWrapper();
         wrapper.eq(SubmissionEntity::getUserId, user.getId());
         applyCommonFilters(wrapper, problemFilter, statusFilter, languageFilter, verdictFilter);
         wrapper.orderByDesc(SubmissionEntity::getCreatedAt).orderByDesc(SubmissionEntity::getId);
 
+        // 分页查询+包装
         Page<SubmissionEntity> result =
                 submissionMapper.selectPage(new Page<>(current, size), wrapper);
         Map<Long, String> titles = loadProblemTitles(problemIds(result.getRecords()));
@@ -161,6 +169,7 @@ public class SubmissionService {
             String verdict,
             String userId,
             String username) {
+        // 校验相关字段
         int current = SubmissionRules.normalizePage(page);
         int size = SubmissionRules.normalizePageSize(pageSize);
         Long problemFilter = SubmissionRules.optionalPositiveId(problemId, "problemId");
@@ -170,15 +179,20 @@ public class SubmissionService {
         Long userFilter = SubmissionRules.optionalPositiveId(userId, "userId");
         String usernameFilter = SubmissionRules.optionalUsername(username);
 
+        // 根据用户名查询用户ID
         if (usernameFilter != null) {
+            // 根据用户名查询user表的真实用户ID
             Long matchedUserId = findUserIdByUsername(usernameFilter);
+            // 如果未查询到或者查询到的与前端传入的userId不一致则返回空页
             if (matchedUserId == null
                     || (userFilter != null && !userFilter.equals(matchedUserId))) {
                 return PageResult.empty(current, size);
             }
+            // 返回用户ID
             userFilter = matchedUserId;
         }
 
+        // 构造mp的条件构造器
         LambdaQueryWrapper<SubmissionEntity> wrapper = listWrapper();
         wrapper.select(
                 SubmissionEntity::getId,
@@ -197,12 +211,13 @@ public class SubmissionService {
             wrapper.eq(SubmissionEntity::getUserId, userFilter);
         }
         applyCommonFilters(wrapper, problemFilter, statusFilter, languageFilter, verdictFilter);
-        wrapper.orderByDesc(SubmissionEntity::getCreatedAt).orderByDesc(SubmissionEntity::getId);
+        wrapper.orderByDesc(SubmissionEntity::getCreatedAt).orderByDesc(SubmissionEntity::getId); // 排序:创建时间+ID
 
+        // 分页查询和包装
         Page<SubmissionEntity> result =
                 submissionMapper.selectPage(new Page<>(current, size), wrapper);
-        Map<Long, String> titles = loadProblemTitles(problemIds(result.getRecords()));
-        Map<Long, UserBrief> users = loadUsers(userIds(result.getRecords()));
+        Map<Long, String> titles = loadProblemTitles(problemIds(result.getRecords())); // 根据问题ids获取对应问题的标题
+        Map<Long, UserBrief> users = loadUsers(userIds(result.getRecords())); // 根据用户ids获取对应用户的简单信息(用户名+昵称)
         List<AdminSubmissionListItem> list = new ArrayList<>();
         for (SubmissionEntity entity : result.getRecords()) {
             UserBrief brief = users.get(entity.getUserId());
@@ -250,16 +265,26 @@ public class SubmissionService {
         }
     }
 
+    /**
+     * 给当前线程添加一个回调事件:当事务提交后，把判题任务放入redis队列中
+     * <p>所用技术：Spring 的事务同步回调机制</p>
+     * @param submissionId 提交ID
+     * @param traceId 请求的追踪编号
+     */
     private void enqueueAfterCommit(Long submissionId, String traceId) {
+        // 如果当前线程在spring管理的事务中
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            // 向当前事务注册一个回调对象
             TransactionSynchronizationManager.registerSynchronization(
                     new TransactionSynchronization() {
+                        // 事务提交后，由spring自动调用，在里面执行入队
                         @Override
                         public void afterCommit() {
+                            // 将判题任务放入redis队列中
                             judgeQueueProducer.enqueue(submissionId, traceId);
                         }
                     });
-        } else {
+        } else { // 没有事务时直接入队,这主要是用于测试
             judgeQueueProducer.enqueue(submissionId, traceId);
         }
     }
@@ -304,9 +329,14 @@ public class SubmissionService {
         return problem != null && SubmissionRules.PROBLEM_PUBLISHED.equals(problem.getStatus());
     }
 
+    /**
+     * 查询问题ids对应的标题
+     * @param ids 问题ids集
+     * @return Map<id, 标题>
+     */
     private Map<Long, String> loadProblemTitles(Collection<Long> ids) {
         Map<Long, String> titles = new HashMap<>();
-        List<Long> unique = uniqueIds(ids);
+        List<Long> unique = uniqueIds(ids); // 对ids去重
         if (unique.isEmpty()) {
             return titles;
         }
@@ -318,7 +348,7 @@ public class SubmissionService {
 
     private Map<Long, UserBrief> loadUsers(Collection<Long> ids) {
         Map<Long, UserBrief> users = new HashMap<>();
-        List<Long> unique = uniqueIds(ids);
+        List<Long> unique = uniqueIds(ids); // 对ids去重
         if (unique.isEmpty()) {
             return users;
         }
@@ -340,6 +370,11 @@ public class SubmissionService {
         return ids;
     }
 
+    /**
+     * 获取SubmissionEntity中的userId
+     * @param records List<SubmissionEntity>
+     * @return List<id>
+     */
     private static List<Long> userIds(List<SubmissionEntity> records) {
         List<Long> ids = new ArrayList<>();
         for (SubmissionEntity entity : records) {
@@ -348,8 +383,14 @@ public class SubmissionService {
         return ids;
     }
 
+    /**
+     * 将ids去重
+     * <p>时间复杂度:O(N)</p>
+     * @param ids ids
+     * @return 去重后的ids
+     */
     private static List<Long> uniqueIds(Collection<Long> ids) {
-        Set<Long> unique = new HashSet<>();
+        Set<Long> unique = new HashSet<>(); // 为什么不用LinkedHashMap?因为ids不要求顺序,降低空间成本
         List<Long> result = new ArrayList<>();
         if (ids == null) {
             return result;

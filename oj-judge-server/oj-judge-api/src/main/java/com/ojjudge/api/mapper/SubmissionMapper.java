@@ -20,7 +20,9 @@ public interface SubmissionMapper extends BaseMapper<SubmissionEntity> {
      * @return 影响行数
      */
     @Update(
-            "UPDATE submission SET dispatch_at = DATE_ADD(NOW(3), INTERVAL #{delaySeconds} SECOND)"
-                    + " WHERE id = #{id}")
+            """
+        UPDATE submission SET dispatch_at = DATE_ADD(NOW(3), INTERVAL #{delaySeconds} SECOND)
+        WHERE id = #{id}
+        """)
     int scheduleDispatch(@Param("id") Long id, @Param("delaySeconds") int delaySeconds);
 }

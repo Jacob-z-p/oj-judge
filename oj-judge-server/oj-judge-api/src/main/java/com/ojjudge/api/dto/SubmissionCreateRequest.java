@@ -7,8 +7,17 @@ package com.ojjudge.api.dto;
  */
 public class SubmissionCreateRequest {
 
+    /**
+     * 问题ID
+     */
     private String problemId;
+    /**
+     * 代码语言
+     */
     private String language;
+    /**
+     * 提交的代码
+     */
     private String code;
 
     public String getProblemId() {

@@ -32,16 +32,17 @@ public class JudgeQueueProducer {
     public void enqueue(long submissionId, String traceId) {
         try {
             redisTemplate
-                    .opsForStream()
-                    .add(
-                            JudgeStreams.STREAM,
-                            Map.of(
+                    .opsForStream() // stream 数据结构，适合做消息队列
+                    .add(   // 向队列末尾追加一条消息，对应 Redis 的 XADD 命令
+                            JudgeStreams.STREAM,    // 队列名
+                            Map.of( // 消息内容
                                     JudgeStreams.FIELD_SUBMISSION_ID,
-                                    String.valueOf(submissionId),
+                                    String.valueOf(submissionId),   // 提交 ID
                                     JudgeStreams.FIELD_TRACE_ID,
-                                    traceId == null ? "" : traceId));
+                                    traceId == null ? "" : traceId)); // 链路追踪 ID
             log.info("Enqueued submission id={}", submissionId);
         } catch (RuntimeException ex) {
+            // 即使入队失败,也只是打印WARN日志,不向外抛出
             log.warn("Failed to enqueue submission id={}", submissionId, ex);
         }
     }

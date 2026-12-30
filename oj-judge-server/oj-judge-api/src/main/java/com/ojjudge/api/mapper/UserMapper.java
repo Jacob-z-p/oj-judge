@@ -21,12 +21,10 @@ public interface UserMapper extends BaseMapper<UserEntity> {
      * @return 仅填充 {@code id}、{@code username} 与 {@code nickname} 的用户行
      */
     @Select(
-            "<script>"
-                    + "SELECT id, username, nickname FROM `user` WHERE id IN "
-                    + "<foreach collection='ids' item='id' open='(' separator=',' close=')'>"
-                    + "#{id}"
-                    + "</foreach>"
-                    + "</script>")
+            """
+        <script>SELECT id, username, nickname FROM `user` WHERE id IN
+        <foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach></script>
+        """)
     List<UserEntity> selectBriefsIncludingDeleted(@Param("ids") Collection<Long> ids);
 
     /**
