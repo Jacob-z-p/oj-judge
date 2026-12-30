@@ -6,7 +6,7 @@
 | --- | --- |
 | 项目名称 | oj-judge |
 | 文档类型 | 从 0 立项的专业开发文档 |
-| 文档版本 | v1.10 |
+| 文档版本 | v1.11 |
 | 编写日期 | 2026-12-28 |
 | 目标读者 | 项目开发者、后续实现对照、简历与面试讲述 |
 | 目标岗位 | Java 后端 / 全栈 |
@@ -27,6 +27,7 @@
 | v1.8 | 2026-12-29 | 明确对外 JSON 中的雪花 ID 以字符串返回，避免 JavaScript 精度丢失 |
 | v1.9 | 2026-12-29 | 业务表及字段补充数据库 COMMENT，已执行迁移不回改，由后续版本追加 |
 | v1.10 | 2026-12-30 | 增加 P2 详细文档引用；统一限流所属阶段；补充判题租约恢复、沙箱输出上限与容器复用、多语言构建参数、统计口径和管理端提交路由 |
+| v1.11 | 2026-12-30 | P2 收口：沙箱宿主机进程默认只监听回环；执行流程去掉「是否需要编译」分支，四种语言都经过编译或语法检查 |
 
 ### 1.2 阅读说明
 
@@ -695,7 +696,7 @@ flowchart TB
 | Nginx | 80 | 80（P4 起；P0 不部署 Nginx） |
 | API | 8080 | 仅内网，或开发时 8080 |
 | Worker | 8081 | 开发时可暴露，供健康检查 |
-| Sandbox | 8090 | 不暴露到公网；P0 映射到宿主机以便验收 `http://localhost:8090/health`，P2 起只绑定 `127.0.0.1`，Compose 网络内使用 `sandbox:8090` |
+| Sandbox | 8090 | 不暴露到公网；P0 映射到宿主机以便验收 `http://localhost:8090/health`，P2 起宿主机映射只绑定 `127.0.0.1`。宿主机 `java -jar` 默认只监听回环，Compose 容器内监听 `0.0.0.0`，网络内使用 `sandbox:8090` |
 | MySQL | 3306 | 开发时可暴露。若本机已有 MySQL 占用 3306，可用 `MYSQL_PUBLISH_PORT` 改宿主机映射，容器内仍为 3306 |
 | Redis | 6379 | 开发时可暴露 |
 | 前端开发服务 | 5173 | 仅本地开发；P0 前端不进入 Compose |
@@ -1152,12 +1153,10 @@ Java 源文件类名固定为 `Main`，不声明 `package`。前端提交前提�
 flowchart TD
   Recv[接收执行请求] --> Workdir[创建独立工作目录]
   Workdir --> Save[写入源文件]
-  Save --> NeedCompile{是否需要编译}
-  NeedCompile -->|是| Compile[容器内编译]
-  NeedCompile -->|否| RunLoop[按用例运行]
+  Save --> Compile[容器内编译或语法检查]
   Compile --> CompileOk{编译成功}
   CompileOk -->|否| ReturnCE[返回编译失败]
-  CompileOk -->|是| RunLoop
+  CompileOk -->|是| RunLoop[按用例运行]
   RunLoop --> Collect[采集输出与资源]
   Collect --> Cleanup[销毁容器并删除目录]
   Cleanup --> Resp[返回执行结果]
