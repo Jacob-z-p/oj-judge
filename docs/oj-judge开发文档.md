@@ -6,7 +6,7 @@
 | --- | --- |
 | 项目名称 | oj-judge |
 | 文档类型 | 从 0 立项的专业开发文档 |
-| 文档版本 | v1.9 |
+| 文档版本 | v1.10 |
 | 编写日期 | 2026-12-28 |
 | 目标读者 | 项目开发者、后续实现对照、简历与面试讲述 |
 | 目标岗位 | Java 后端 / 全栈 |
@@ -26,6 +26,7 @@
 | v1.7 | 2026-12-29 | 补齐 P1 前端路由：`/` 重定向到题目列表，管理端创建页使用 `/admin/problems/new` |
 | v1.8 | 2026-12-29 | 明确对外 JSON 中的雪花 ID 以字符串返回，避免 JavaScript 精度丢失 |
 | v1.9 | 2026-12-29 | 业务表及字段补充数据库 COMMENT，已执行迁移不回改，由后续版本追加 |
+| v1.10 | 2026-12-30 | 增加 P2 详细文档引用；统一限流所属阶段；补充判题租约恢复、沙箱输出上限与容器复用、多语言构建参数、统计口径和管理端提交路由 |
 
 ### 1.2 阅读说明
 
@@ -55,7 +56,7 @@ oj-judge 把上述问题做成一套可独立部署的练习型 OJ，重点放�
 | --- | --- | --- |
 | G1 | 完成练习闭环 | 用户可注册登录、看题、提交代码并看到 AC / WA / TLE / MLE / RE / CE 等结果 |
 | G2 | 提交接口快速返回 | 提交成功后立即返回 `submissionId`，判题在后台完成 |
-| G3 | 代码在隔离环境执行 | 默认走 Docker 沙箱，限制资源并关闭网络 |
+| G3 | 代码在隔离环境执行 | 统一走 Docker 沙箱，限制资源并关闭网络 |
 | G4 | 支持多语言 | 第一期支持 C++、Java、Python、Go |
 | G5 | 权限与数据可见性清晰 | 普通用户只能看到自己的代码；管理员可管理题目和用户 |
 | G6 | 可一键拉起 | 第一期完成时 Docker Compose 启动 Web、API、Worker、Sandbox、MySQL、Redis。P0 仅拉起 MySQL、Redis、API、Worker、Sandbox，前端用 `pnpm dev`，不含 Nginx |
@@ -164,7 +165,7 @@ oj-judge 把上述问题做成一套可独立部署的练习型 OJ，重点放�
 | FR-P-07 | 管理员可维护测试用例 | 每题至少 1 组用例；支持设置样例是否对用户可见 |
 | FR-P-08 | 题目通过数、提交数在判题结束后更新 | 同一用户同一题多次 AC 只增加一次通过人数口径需在实现中固定，并在接口文档中写明 |
 
-第一期通过率按“通过提交数 / 总提交数”计算。通过人数如需单独统计，放入 `problem_accept` 表，避免列表查询扫提交表。
+第一期通过率按“通过提交数 / 总提交数”计算，接口以 0 到 1 的小数返回。提交数只统计进入 `FINISHED` 的提交，`SE` 不计入。通过人数如需单独统计，放入 `problem_accept` 表，避免列表查询扫提交表。
 
 #### 3.2.3 提交与判题
 
@@ -326,7 +327,7 @@ flowchart LR
 | --- | --- | --- |
 | 后端停留在 Java 8 与 Spring Boot 2.7 | 与当前 Java 岗位技术栈差距明显 | 升级到 Java 21 与 Spring Boot 4.2 |
 | 前端使用 Vue CLI 与 Vuex | 构建和状态管理偏旧 | 改为 Vite、Pinia、Vue Router |
-| 沙箱 HTTP 入口默认走本地进程 | 隔离不足，恶意代码风险高 | 默认 Docker 执行，本地进程仅保留为开发降级开关 |
+| 沙箱 HTTP 入口默认走本地进程 | 隔离不足，恶意代码风险高 | 统一 Docker 执行，不提供本地进程降级 |
 | 前端提供多种语言，执行层主要覆盖 Java | 演示时容易暴露能力缺口 | 第一期把 C++、Java、Python、Go 做成可验收能力 |
 | 提交状态与对错结论混在流程状态中 | 查询和展示语义不清 | 拆分 `status` 与 `verdict` |
 | 密码使用加盐 MD5 | 不符合当前安全基线 | 改为 BCrypt |
@@ -348,7 +349,7 @@ flowchart LR
 用户代码按不可信输入处理。第一期安全基线如下：
 
 - 沙箱容器默认 `--network none`
-- 根文件系统只读，仅工作目录可写
+- 根文件系统只读，仅指定的工作目录或临时目录可写
 - 限制内存、CPU、PID 数、打开文件数和输出大小
 - 以非 root 用户运行
 - 禁止 privileged 作为默认运行方式
@@ -405,7 +406,7 @@ oj-judge 第一期采用：
 | Markdown | markdown-it + 代码高亮 | 当前稳定版 |
 | 前端运行时 | Node.js | 26 LTS |
 | 包管理 | pnpm | 当前稳定版 |
-| 沙箱 | Docker Engine + 自研执行服务 | Docker 24+ |
+| 沙箱 | Docker Engine + 自研执行服务 | Docker 26+（cgroup v2），客户端 docker-java 3.7.1 |
 | 部署 | Docker Compose | Compose V2 |
 | 反向代理 | Nginx | 当前稳定版 |
 
@@ -477,7 +478,7 @@ Java 21 作为 LTS，满足 Spring Boot 4.2 的运行要求。构建工具使用
 | 候选 | 优点 | 约束 | 结论 |
 | --- | --- | --- | --- |
 | 自研 Docker 沙箱 | 隔离项可配置、可演示、便于面试展开 | 需要自己处理超时、清理和计量 | 第一期采用 |
-| 本地进程 + 安全管理器 | 实现快 | 隔离弱，不适合作为默认执行方式 | 仅作开发降级 |
+| 本地进程 + 安全管理器 | 实现快 | 隔离弱，不适合作为默认执行方式 | 不采用，避免误在无隔离环境执行用户代码 |
 | 直接集成 go-judge | 隔离和性能更强 | 项目亮点会变成“接入第三方引擎” | 作为调研对照和二期升级路径 |
 | isolate | 竞赛场景成熟 | 安装和权限模型更重 | 不作为第一期默认方案 |
 
@@ -486,7 +487,7 @@ Java 21 作为 LTS，满足 Spring Boot 4.2 的运行要求。构建工具使用
 语言镜像策略：
 
 - 使用预构建工具镜像 `oj-judge/runtime:1.0`，内含 JDK 21、g++、Python 3、Go
-- 每次执行创建短生命周期容器，挂载本次工作目录
+- 每次提交在编译、运行阶段各创建一个短生命周期容器，通过命名卷子路径挂载本次工作目录
 - 镜像在 Worker / Sandbox 宿主机预先拉取，避免判题时临时下载
 
 ### 5.6 存储与部署选型
@@ -522,7 +523,7 @@ Worker 与 API 共用同一代码仓库和领域模型，通过启动参数决�
 2. 前端使用 Vue 3 + Vite + Pinia，替换旧的 Vue CLI 与 Vuex。
 3. 认证使用 JWT，密码使用 BCrypt。
 4. 异步判题使用 Redis Stream，提交先落库再入队。
-5. 沙箱独立部署，默认 Docker 隔离，支持四种语言。
+5. 沙箱独立部署，使用 Docker 隔离，支持四种语言。
 6. 第一期用模块化单体承载业务，用独立 Worker 和 Sandbox 承载执行链路。
 
 ---
@@ -598,11 +599,13 @@ oj-judge/
   .gitignore
   .env.example
   .editorconfig
+  .gitattributes
   docker-compose.yml
   deploy/
     nginx/
     mysql/
     sandbox/
+    judge-samples/
   oj-judge-web/
   oj-judge-server/
     pom.xml
@@ -615,18 +618,19 @@ oj-judge/
     oj-judge开发文档.md
     p0-工程骨架详细开发文档.md
     p1-账号与题目详细开发文档.md
+    p2-沙箱与判题详细开发文档.md
     api.md
     agents/
 ```
 
-智能体过程文档目录约定为 `docs/agents/p0/`、`docs/agents/p1/`。`AGENTS.md` 仅本地保留，不进入远程仓库，因此不列入上表。
+智能体过程文档目录约定为 `docs/agents/p0/`、`docs/agents/p1/`、`docs/agents/p2/`。`AGENTS.md` 仅本地保留，不进入远程仓库，因此不列入上表。
 
 模块职责：
 
 | 模块 | 职责 |
 | --- | --- |
 | `oj-judge-web` | 用户端与管理端页面 |
-| `oj-judge-common` | 统一响应、错误码、枚举、工具类；可依赖最小 Web 能力以放置 TraceId 过滤与全局异常处理 |
+| `oj-judge-common` | 统一响应、错误码、枚举、队列常量、沙箱协议对象、工具类；可依赖最小 Web 能力以放置 TraceId 过滤与全局异常处理 |
 | `oj-judge-api` | 对外 REST API、鉴权、落库、入队 |
 | `oj-judge-worker` | 消费 Redis Stream、编排判题、回写结果 |
 | `oj-judge-sandbox` | 编译运行用户代码并返回执行指标 |
@@ -643,7 +647,7 @@ sequenceDiagram
   participant SB as Sandbox
 
   FE->>API: POST /api/submissions
-  API->>API: 鉴权、限流、校验题目和语言
+  API->>API: 鉴权、限流（P3 起）、校验题目和语言
   API->>DB: 写入 PENDING 提交
   API->>MQ: XADD 提交编号
   API-->>FE: 返回 submissionId
@@ -691,7 +695,7 @@ flowchart TB
 | Nginx | 80 | 80（P4 起；P0 不部署 Nginx） |
 | API | 8080 | 仅内网，或开发时 8080 |
 | Worker | 8081 | 开发时可暴露，供健康检查 |
-| Sandbox | 8090 | 不暴露到公网；P0 映射到宿主机以便验收 `http://localhost:8090/health`，Compose 网络内使用 `sandbox:8090` |
+| Sandbox | 8090 | 不暴露到公网；P0 映射到宿主机以便验收 `http://localhost:8090/health`，P2 起只绑定 `127.0.0.1`，Compose 网络内使用 `sandbox:8090` |
 | MySQL | 3306 | 开发时可暴露。若本机已有 MySQL 占用 3306，可用 `MYSQL_PUBLISH_PORT` 改宿主机映射，容器内仍为 3306 |
 | Redis | 6379 | 开发时可暴露 |
 | 前端开发服务 | 5173 | 仅本地开发；P0 前端不进入 Compose |
@@ -854,6 +858,9 @@ Sandbox 需要访问 Docker Engine。Compose 中通过挂载 Docker Socket 实�
 | message | VARCHAR(512) | 错误摘要 |
 | judge_info | JSON | 详细判题信息 |
 | retry_count | INT | 重试次数 |
+| dispatch_at | DATETIME(3) | `PENDING` 状态下一次由 Worker 投递的时间 |
+| claimed_at | DATETIME(3) | 本次领取时间 |
+| lease_token | CHAR(32) | 本次领取的租约令牌 |
 | created_at | DATETIME(3) | 提交时间 |
 | judged_at | DATETIME(3) | 判题完成时间 |
 
@@ -863,6 +870,10 @@ Sandbox 需要访问 Docker Engine。Compose 中通过挂载 Docker Socket 实�
 - `idx_problem_created(problem_id, created_at)`
 - `idx_status_created(status, created_at)`
 - `idx_user_problem(user_id, problem_id)`
+- `idx_status_dispatch(status, dispatch_at)`
+- `idx_created(created_at)`
+
+`judge_info` 只保存本次限制、编译错误和各用例的结论、耗时、内存，不保存用例输入输出和程序输出。
 
 #### 7.3.5 `problem_accept`
 
@@ -977,7 +988,7 @@ erDiagram
 | 方法 | 路径 | 鉴权 | 说明 |
 | --- | --- | --- | --- |
 | POST | `/api/submissions` | 是 | 提交代码 |
-| GET | `/api/submissions` | 是 | 提交分页 |
+| GET | `/api/submissions` | 是 | 本人提交分页 |
 | GET | `/api/submissions/{id}` | 是 | 提交详情 |
 | GET | `/api/admin/submissions` | 管理员 | 全站提交分页 |
 
@@ -985,7 +996,7 @@ erDiagram
 
 ```json
 {
-  "problemId": 2001,
+  "problemId": "2001",
   "language": "cpp",
   "code": "#include <iostream>\nint main(){return 0;}"
 }
@@ -998,13 +1009,13 @@ erDiagram
   "code": 0,
   "message": "ok",
   "data": {
-    "submissionId": 3001,
+    "submissionId": "3001",
     "status": "PENDING"
   }
 }
 ```
 
-详情中的 `code` 仅在本人或管理员访问时返回。
+详情中的 `code` 和错误摘要仅在本人或管理员访问时返回，`failedCaseSeq` 和 `judgeInfo` 仅管理员可见。运行阶段的错误摘要使用固定文案，不返回原始 `stderr`。
 
 #### 7.4.4 榜单与用户
 
@@ -1034,19 +1045,19 @@ P0 健康响应为根 JSON，不使用业务 `Result` 信封：
 }
 ```
 
-P0 不实现 `POST /internal/execute`。P2 起可将 `docker` 改为真实探测结果。
+P0 不实现 `POST /internal/execute`。P2 起 `docker` 返回真实探测结果 `UP`、`DOWN` 或 `IMAGE_MISSING`。执行接口成功时同样使用根 JSON，失败时使用 `Result` 信封。
 
 执行请求：
 
 ```json
 {
-  "submissionId": 3001,
+  "submissionId": "3001",
   "language": "cpp",
   "code": "...",
   "timeLimitMs": 1000,
   "memoryLimitKb": 262144,
   "cases": [
-    { "seq": 1, "input": "1 2\n" }
+    { "seq": 1, "input": "1 2\n", "outputLimitBytes": 1048576 }
   ]
 }
 ```
@@ -1073,6 +1084,8 @@ P0 不实现 `POST /internal/execute`。P2 起可将 `docker` 改为真实探测
 }
 ```
 
+`results[].status` 取 `OK`、`TLE`、`MLE`、`OLE`、`RE`，遇到首个非 `OK` 结果即停止。`outputLimitBytes` 由 Worker 按期望输出大小计算。
+
 沙箱只负责执行，不负责比对期望输出。比对由 Worker 完成，这样沙箱保持通用，隐藏答案也不会进入执行容器日志。
 
 ### 7.5 状态机
@@ -1082,8 +1095,8 @@ stateDiagram-v2
   [*] --> PENDING: 提交落库
   PENDING --> JUDGING: Worker 领取任务
   JUDGING --> FINISHED: 判题完成
-  JUDGING --> PENDING: 可重试失败且未超次数
-  JUDGING --> FAILED: 超过重试次数
+  JUDGING --> PENDING: 可重试失败或租约过期且未超次数
+  JUDGING --> FAILED: 超过重试次数或不可重试
   FAILED --> [*]
   FINISHED --> [*]
 ```
@@ -1093,6 +1106,8 @@ stateDiagram-v2
 - 只有 `PENDING` 可被领取。
 - 领取时使用数据库条件更新：`UPDATE submission SET status='JUDGING' WHERE id=? AND status='PENDING'`。更新行数为 0 则放弃，防止重复判题。
 - 回写结果与 `XACK` 的顺序是：先回写数据库，再确认消息。若确认前进程崩溃，消息可再次投递；再次消费时若状态已是 `FINISHED`，直接确认并跳过。
+- 领取时写入租约令牌，后续回写必须匹配该令牌。Worker 崩溃导致租约过期的任务按可重试失败回收。
+- 落库后入队失败不向用户报错，由 Worker 扫描到期的 `PENDING` 任务补投。
 
 ### 7.6 判题规则
 
@@ -1101,19 +1116,19 @@ stateDiagram-v2
 | 语言 | 源文件 | 编译 | 运行 |
 | --- | --- | --- | --- |
 | cpp | `main.cpp` | `g++ -O2 -std=c++17 -o main main.cpp` | `./main` |
-| java | `Main.java` | `javac Main.java` | `java -Xmx{memory}m Main` |
-| python | `main.py` | 无 | `python3 main.py` |
+| java | `Main.java` | `javac -encoding UTF-8 -proc:none Main.java` | `java -Xmx{memory}k -cp /workspace Main` |
+| python | `main.py` | 语法检查（只编译不执行） | `python3 -I -B main.py` |
 | go | `main.go` | `go build -o main main.go` | `./main` |
 
-Java 源文件类名固定为 `Main`。前端提交前提示该约定。
+Java 源文件类名固定为 `Main`，不声明 `package`。前端提交前提示该约定。Java 在堆上限之外预留 JVM 开销。Go 编译使用 `GO111MODULE=off`、`CGO_ENABLED=0` 和独立的可写构建缓存。完整参数见 [p2-沙箱与判题详细开发文档.md](p2-沙箱与判题详细开发文档.md) 第 5.7 节。
 
 #### 7.6.2 判定顺序
 
 1. 编译失败：`CE`
 2. 运行超时：`TLE`
-3. 内存超限：`MLE`
+3. 内存超限或运行时报告内存不足：`MLE`
 4. 输出超限：`OLE`
-5. 非 0 退出或信号终止：`RE`
+5. 非 0 退出、信号终止或进程数超限：`RE`
 6. 输出与期望不一致：`WA`
 7. 全部用例通过：`AC`
 8. 沙箱或系统异常：`SE`
@@ -1151,7 +1166,7 @@ flowchart TD
 
 #### 7.7.2 容器限制
 
-每次运行创建独立容器，建议默认参数：
+每次提交在编译阶段和运行阶段各创建一个容器，同一提交的用例串行复用运行容器，用例之间清理残留进程和临时文件。建议默认参数：
 
 | 限制项 | 默认值 |
 | --- | --- |
@@ -1159,11 +1174,11 @@ flowchart TD
 | 内存 | 题目限制，另加少量运行时开销上限 |
 | CPU | 1.0 |
 | PID 数 | 64 |
-| 用户 | 非 root |
+| 用户 | 用户代码以非 root 运行；容器内运行器仅保留切换用户和终止进程所需的权限 |
 | 根文件系统 | 只读 |
-| 可写目录 | `/workspace` |
-| 运行超时 | 题目时间限制 + 启动宽限 |
-| 输出上限 | 16MB |
+| 可写目录 | 编译阶段 `/workspace` 与 `/tmp`；运行阶段仅限额的 `/tmp` |
+| 运行超时 | CPU 时间为题目限制，墙钟时间为 2 倍限制 + 1 秒 |
+| 输出上限 | 按期望输出大小计算，单用例 1MB 到 16MB |
 
 编译阶段使用更宽松的时间和内存，避免把编译成本计入用户程序限制。运行阶段严格执行题目限制。
 
@@ -1201,6 +1216,7 @@ flowchart TD
 | 题目管理 | `/admin/problems` | 管理员 |
 | 题目创建 | `/admin/problems/new` | 管理员。P1 实现补充，须注册在 `/admin/problems/:id` 之前 |
 | 题目编辑 | `/admin/problems/:id` | 管理员 |
+| 提交管理 | `/admin/submissions` | 管理员。详情复用 `/submissions/:id` |
 | 用户管理 | `/admin/users` | 管理员 |
 | 无权限 | `/forbidden` | 公开 |
 
@@ -1235,6 +1251,8 @@ flowchart TD
 | `INTERNAL_TOKEN` | Worker 调用 Sandbox 的凭证 |
 | `SANDBOX_BASE_URL` | 沙箱地址 |
 | `JUDGE_CONCURRENCY` | Worker 并发数 |
+| `JUDGE_MAX_RETRIES` | 判题最大重试次数，默认 2 |
+| `SANDBOX_CONCURRENCY` / `SANDBOX_RUNTIME_IMAGE` | 沙箱并发数与运行时镜像 |
 | `SUBMIT_RATE_LIMIT` | 每分钟提交上限 |
 
 仓库只保留 `.env.example`，真实密钥不入库。`SPRING_PROFILES_ACTIVE` 由各进程或 Compose 服务单独设置（`api` / `worker` / `sandbox`），不要让所有服务共用 `api`。
@@ -1405,14 +1423,16 @@ flowchart TD
 
 ### 9.5 第 5 周：沙箱最小可用
 
+实现细节见 [p2-沙箱与判题详细开发文档.md](p2-沙箱与判题详细开发文档.md)。
+
 **目标**：独立沙箱能安全执行 C++ 程序。
 
 任务：
 
-- 创建 `oj-judge-sandbox` 服务
+- 在 P0 的 `oj-judge-sandbox` 空服务上实现执行能力
 - 实现工作目录、编译、运行、超时、清理
 - 接入 Docker 限制：内存、CPU、网络、只读根文件系统
-- 提供 `/health` 和 `/internal/execute`
+- 提供 `/internal/execute`，`/health` 接入真实 Docker 探测
 - 准备运行时镜像
 
 交付物：
@@ -1428,11 +1448,13 @@ flowchart TD
 
 ### 9.6 第 6 周：提交与异步判题
 
+实现细节见 [p2-沙箱与判题详细开发文档.md](p2-沙箱与判题详细开发文档.md)。
+
 **目标**：打通“提交即返回、后台出结果”。
 
 任务：
 
-- 实现提交落库、限流、Redis Stream 投递
+- 实现提交落库、Redis Stream 投递。提交限流放到第 9 周
 - 实现 Worker 消费、状态机、结果回写
 - 实现输出比对和 verdict 生成
 - 前端提交详情轮询
@@ -1449,6 +1471,8 @@ flowchart TD
 - 重复消费不会把已完成提交再次改乱
 
 ### 9.7 第 7 周：多语言支持
+
+实现细节见 [p2-沙箱与判题详细开发文档.md](p2-沙箱与判题详细开发文档.md)。
 
 **目标**：Java、Python、Go 达到与 C++ 相同的可验收状态。
 
@@ -1470,6 +1494,8 @@ flowchart TD
 - 编译失败返回 CE，且不进入运行阶段
 
 ### 9.8 第 8 周：提交可见性与统计
+
+实现细节见 [p2-沙箱与判题详细开发文档.md](p2-沙箱与判题详细开发文档.md)。
 
 **目标**：提交数据可查、可统计、可脱敏。
 
@@ -1650,7 +1676,7 @@ flowchart LR
 | JC-03 | 死循环 | TLE |
 | JC-04 | 持续申请内存 | MLE |
 | JC-05 | 语法错误 | CE |
-| JC-06 | 运行时除零或空指针 | RE |
+| JC-06 | 运行时异常退出，如 `abort()` 或未捕获异常 | RE |
 | JC-07 | 无限输出 | OLE |
 | JC-08 | Java / Python / Go 的正确解 | AC |
 | JC-09 | 行末空格差异 | 按规范化规则判定为 AC |
@@ -1783,4 +1809,4 @@ flowchart LR
 
 ### 13.4 文档维护
 
-实现过程中若接口、表结构或 verdict 规则发生变化，先改本文再改代码。里程碑验收以本文第 2.4 节、第 9 章和第 10 章为准。P0 实现细节以同目录 [p0-工程骨架详细开发文档.md](p0-工程骨架详细开发文档.md) 为准。P1 实现细节以同目录 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md) 为准。智能体过程文档目录约定为 `docs/agents/p0/`、`docs/agents/p1/`。
+实现过程中若接口、表结构或 verdict 规则发生变化，先改本文再改代码。里程碑验收以本文第 2.4 节、第 9 章和第 10 章为准。P0 实现细节以同目录 [p0-工程骨架详细开发文档.md](p0-工程骨架详细开发文档.md) 为准。P1 实现细节以同目录 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md) 为准。P2 实现细节以同目录 [p2-沙箱与判题详细开发文档.md](p2-沙箱与判题详细开发文档.md) 为准。智能体过程文档目录约定为 `docs/agents/p0/`、`docs/agents/p1/`、`docs/agents/p2/`。

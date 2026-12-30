@@ -4,7 +4,7 @@
 
 ## 目录约定
 
-- 阶段目录：`docs/agents/<阶段>/`，例如 P0 使用 `docs/agents/p0/`，P1 使用 `docs/agents/p1/`。
+- 阶段目录：`docs/agents/<阶段>/`，例如 P0 使用 `docs/agents/p0/`，P1 使用 `docs/agents/p1/`，P2 使用 `docs/agents/p2/`。
 - 总说明：本文件 `docs/agents/README.md`。
 
 ## 命名

@@ -1,6 +1,6 @@
 # API
 
-随 OpenAPI 生成。P1 完成后以运行中的接口文档为准。账号与题目契约同时见 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md)。
+随 OpenAPI 生成。P1 完成后以运行中的接口文档为准。账号与题目契约同时见 [p1-账号与题目详细开发文档.md](p1-账号与题目详细开发文档.md)。尚未实现的提交与沙箱契约见 [p2-沙箱与判题详细开发文档.md](p2-沙箱与判题详细开发文档.md)。
 
 - OpenAPI JSON：`http://localhost:8080/v3/api-docs`
 - Swagger UI：`http://localhost:8080/swagger-ui.html`
