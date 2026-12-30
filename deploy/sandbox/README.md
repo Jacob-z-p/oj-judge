@@ -20,7 +20,13 @@
 docker build -t oj-judge/runtime:1.0 deploy/sandbox
 ```
 
-Compose 侧的 `sandbox-runtime` build-only profile 由后续配置任务补充。构建成功后可用：
+也可以使用 Compose 的 build-only profile：
+
+```text
+docker compose --profile build-only build sandbox-runtime
+```
+
+构建成功后可用：
 
 ```text
 docker run --rm oj-judge/runtime:1.0 g++ --version
