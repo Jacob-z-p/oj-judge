@@ -1,5 +1,5 @@
 <!--
-  默认布局：顶栏导航与主内容区。做题路由取消 960px 窄栏。
+  默认布局：顶栏导航与主内容区。做题页与提交页取消 960px 窄栏。
   @author jacobzp
 -->
 <script setup lang="ts">
@@ -11,7 +11,12 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-const wide = computed(() => route.name === 'problem-detail')
+const wide = computed(
+  () =>
+    route.name === 'problem-detail' ||
+    route.name === 'submission-list' ||
+    route.name === 'submission-detail',
+)
 
 async function onLogout() {
   await auth.logout()
@@ -35,6 +40,9 @@ async function onLogout() {
           题目
         </router-link>
         <template v-if="auth.isLoggedIn">
+          <router-link to="/submissions">
+            提交记录
+          </router-link>
           <router-link to="/profile">
             个人中心
           </router-link>

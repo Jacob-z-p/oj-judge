@@ -4,13 +4,8 @@
  * @author jacobzp
  */
 import http from './http'
-import { preserveLongIdTransform } from './json'
 import type { ApiResult, PageResult } from './types'
 import type { ProblemDifficulty, ProblemLanguage } from '../problem/constants'
-
-const longIdConfig = {
-  transformResponse: [preserveLongIdTransform],
-}
 
 export interface ProblemListQuery {
   page?: number
@@ -58,7 +53,6 @@ export async function fetchProblemList(
   query: ProblemListQuery,
 ): Promise<PageResult<ProblemListItem>> {
   const response = await http.get<ApiResult<PageResult<ProblemListItem>>>('/api/problems', {
-    ...longIdConfig,
     params: {
       page: query.page ?? 1,
       pageSize: query.pageSize ?? 20,
@@ -71,6 +65,6 @@ export async function fetchProblemList(
 }
 
 export async function fetchProblemDetail(id: string): Promise<ProblemPublicDetail> {
-  const response = await http.get<ApiResult<ProblemPublicDetail>>(`/api/problems/${id}`, longIdConfig)
+  const response = await http.get<ApiResult<ProblemPublicDetail>>(`/api/problems/${id}`)
   return response.data.data
 }

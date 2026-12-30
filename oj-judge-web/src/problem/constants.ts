@@ -74,11 +74,10 @@ export function languageTemplate(language: string): string {
   return ''
 }
 
-/** P1 通过率固定为 0，页面按百分比展示。 */
+/** 通过率按 0 到 1 的小数处理，页面展示为百分比。 */
 export function formatAcceptRate(rate: number | null | undefined): string {
   const value = typeof rate === 'number' && Number.isFinite(rate) ? rate : 0
-  const percent = value > 0 && value <= 1 ? value * 100 : value
-  return `${percent}%`
+  return `${Number((value * 100).toFixed(1))}%`
 }
 
 export function formatMemoryLimit(memoryLimitKb: number): string {

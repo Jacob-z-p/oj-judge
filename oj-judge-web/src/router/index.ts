@@ -1,5 +1,5 @@
 /**
- * P1 路由表与守卫。题目与管理端页面目前为占位，由 B5 替换组件。
+ * 路由表与守卫。P2 增加提交记录、提交详情与管理端提交列表。
  *
  * @author jacobzp
  */
@@ -8,6 +8,8 @@ import DefaultLayout from '../layouts/DefaultLayout.vue'
 import AdminLayout from '../layouts/AdminLayout.vue'
 import ProblemListView from '../views/ProblemListView.vue'
 import ProblemDetailView from '../views/ProblemDetailView.vue'
+import SubmissionListView from '../views/SubmissionListView.vue'
+import SubmissionDetailView from '../views/SubmissionDetailView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import ProfileView from '../views/ProfileView.vue'
@@ -15,6 +17,7 @@ import ForbiddenView from '../views/ForbiddenView.vue'
 import AdminHomeView from '../views/admin/AdminHomeView.vue'
 import AdminProblemListView from '../views/admin/AdminProblemListView.vue'
 import AdminProblemEditView from '../views/admin/AdminProblemEditView.vue'
+import AdminSubmissionListView from '../views/admin/AdminSubmissionListView.vue'
 import { useAuthStore } from '../stores/auth'
 
 declare module 'vue-router' {
@@ -24,7 +27,7 @@ declare module 'vue-router' {
   }
 }
 
-// P1 不注册：/submissions、/submissions/:id（P2 / P3）、/rankings（P3）、/admin/users（P3）。
+// P2 注册提交记录与详情；仍不注册 /rankings（P3）、/admin/users（P3）。
 // /admin/problems/new 必须写在 /admin/problems/:id 之前，否则 new 会被当成题目 ID。
 
 const router = createRouter({
@@ -47,6 +50,18 @@ const router = createRouter({
           path: 'problems/:id',
           name: 'problem-detail',
           component: ProblemDetailView,
+        },
+        {
+          path: 'submissions',
+          name: 'submission-list',
+          component: SubmissionListView,
+          meta: { requiresAuth: true },
+        },
+        {
+          path: 'submissions/:id',
+          name: 'submission-detail',
+          component: SubmissionDetailView,
+          meta: { requiresAuth: true },
         },
         {
           path: 'login',
@@ -95,6 +110,11 @@ const router = createRouter({
           path: 'problems/:id',
           name: 'admin-problem-edit',
           component: AdminProblemEditView,
+        },
+        {
+          path: 'submissions',
+          name: 'admin-submission-list',
+          component: AdminSubmissionListView,
         },
       ],
     },

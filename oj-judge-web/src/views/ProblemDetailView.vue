@@ -1,5 +1,5 @@
 <!--
-  做题页：Markdown 题面、样例、语言切换、Monaco 与本地草稿。提交仅跳转登录或提示 P2。
+  做题页：Markdown 题面、样例、语言切换、Monaco 与本地草稿。登录后可真实提交并跳转详情。
   @author jacobzp
 -->
 <script setup lang="ts">
@@ -7,6 +7,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { fetchProblemDetail, type ProblemPublicDetail } from '../api/problem'
+import { createSubmission } from '../api/submission'
 import { resolveErrorMessage } from '../api/error'
 import CodeEditor from '../components/CodeEditor.vue'
 import MarkdownView from '../components/MarkdownView.vue'
@@ -20,6 +21,7 @@ import {
   isProblemLanguage,
   languageTemplate,
 } from '../problem/constants'
+import { CODE_MAX_BYTES, queryParam, utf8ByteLength } from '../submission/constants'
 import { useAuthStore } from '../stores/auth'
 
 const route = useRoute()
@@ -32,6 +34,7 @@ const problem = ref<ProblemPublicDetail | null>(null)
 const language = ref('cpp')
 const code = ref('')
 const applyingDraft = ref(false)
+const submitting = ref(false)
 
 let saveTimer: number | null = null
 
@@ -82,6 +85,14 @@ function scheduleSave() {
   }, 300)
 }
 
+function resolveInitialLanguage(): string {
+  const requested = queryParam(route.query.language)
+  if (requested && languageOptions.value.includes(requested)) {
+    return requested
+  }
+  return languageOptions.value[0] ?? 'cpp'
+}
+
 async function loadProblem() {
   loading.value = true
   loadError.value = ''
@@ -89,9 +100,9 @@ async function loadProblem() {
   try {
     const detail = await fetchProblemDetail(problemId.value)
     problem.value = detail
-    const firstLanguage = languageOptions.value[0] ?? 'cpp'
-    language.value = firstLanguage
-    loadLanguageDraft(problemId.value, firstLanguage)
+    const initialLanguage = resolveInitialLanguage()
+    language.value = initialLanguage
+    loadLanguageDraft(problemId.value, initialLanguage)
   } catch (error) {
     loadError.value = resolveErrorMessage(error)
   } finally {
@@ -105,7 +116,14 @@ function onLanguageChange(next: string) {
   loadLanguageDraft(problemId.value, next)
 }
 
-function onSubmit() {
+function goMySubmissions() {
+  void router.push({
+    path: '/submissions',
+    query: { problemId: problemId.value },
+  })
+}
+
+async function onSubmit() {
   if (!auth.isLoggedIn) {
     void router.push({
       path: '/login',
@@ -113,7 +131,28 @@ function onSubmit() {
     })
     return
   }
-  ElMessage.info('提交与判题将在 P2 提供')
+  persistCurrentDraft()
+  if (!code.value.trim()) {
+    ElMessage.warning('代码不能为空')
+    return
+  }
+  if (utf8ByteLength(code.value) > CODE_MAX_BYTES) {
+    ElMessage.warning('代码长度不能超过 64KB')
+    return
+  }
+  submitting.value = true
+  try {
+    const result = await createSubmission({
+      problemId: problemId.value,
+      language: language.value,
+      code: code.value,
+    })
+    await router.push(`/submissions/${result.submissionId}`)
+  } catch (error) {
+    ElMessage.error(resolveErrorMessage(error))
+  } finally {
+    submitting.value = false
+  }
 }
 
 watch(
@@ -244,12 +283,22 @@ onBeforeUnmount(() => {
               :value="item"
             />
           </el-select>
-          <el-button
-            type="primary"
-            @click="onSubmit"
-          >
-            提交
-          </el-button>
+          <div class="editor-actions">
+            <el-button
+              v-if="auth.isLoggedIn"
+              @click="goMySubmissions"
+            >
+              我的提交
+            </el-button>
+            <el-button
+              type="primary"
+              :loading="submitting"
+              :disabled="submitting"
+              @click="onSubmit"
+            >
+              提交
+            </el-button>
+          </div>
         </div>
         <p
           v-if="language === 'java'"
@@ -354,6 +403,11 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .hint {

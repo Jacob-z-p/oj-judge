@@ -4,13 +4,8 @@
  * @author jacobzp
  */
 import http from './http'
-import { preserveLongIdTransform } from './json'
 import type { ApiResult, PageResult } from './types'
 import type { ProblemDifficulty, ProblemLanguage, ProblemStatus } from '../problem/constants'
-
-const longIdConfig = {
-  transformResponse: [preserveLongIdTransform],
-}
 
 export interface AdminProblemListQuery {
   page?: number
@@ -84,7 +79,6 @@ export async function fetchAdminProblemList(
   query: AdminProblemListQuery,
 ): Promise<PageResult<AdminProblemListItem>> {
   const response = await http.get<ApiResult<PageResult<AdminProblemListItem>>>('/api/admin/problems', {
-    ...longIdConfig,
     params: {
       page: query.page ?? 1,
       pageSize: query.pageSize ?? 20,
@@ -97,21 +91,14 @@ export async function fetchAdminProblemList(
 }
 
 export async function fetchAdminProblemDetail(id: string): Promise<AdminProblemDetail> {
-  const response = await http.get<ApiResult<AdminProblemDetail>>(
-    `/api/admin/problems/${id}`,
-    longIdConfig,
-  )
+  const response = await http.get<ApiResult<AdminProblemDetail>>(`/api/admin/problems/${id}`)
   return response.data.data
 }
 
 export async function createAdminProblem(
   payload: AdminProblemWriteRequest,
 ): Promise<AdminProblemCreateResult> {
-  const response = await http.post<ApiResult<AdminProblemCreateResult>>(
-    '/api/admin/problems',
-    payload,
-    longIdConfig,
-  )
+  const response = await http.post<ApiResult<AdminProblemCreateResult>>('/api/admin/problems', payload)
   return response.data.data
 }
 

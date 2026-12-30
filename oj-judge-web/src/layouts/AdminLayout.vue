@@ -1,5 +1,5 @@
 <!--
-  管理端布局：侧栏含管理首页与题目管理。不改路由守卫。
+  管理端布局：侧栏含管理首页、题目管理与提交管理。不改路由守卫。
   @author jacobzp
 -->
 <script setup lang="ts">
@@ -14,6 +14,9 @@ const auth = useAuthStore()
 const activeMenu = computed(() => {
   if (route.path.startsWith('/admin/problems')) {
     return '/admin/problems'
+  }
+  if (route.path.startsWith('/admin/submissions')) {
+    return '/admin/submissions'
   }
   return '/admin'
 })
@@ -61,6 +64,9 @@ async function onLogout() {
           </el-menu-item>
           <el-menu-item index="/admin/problems">
             题目管理
+          </el-menu-item>
+          <el-menu-item index="/admin/submissions">
+            提交管理
           </el-menu-item>
         </el-menu>
       </el-aside>
