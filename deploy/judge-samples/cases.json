@@ -1,0 +1,243 @@
+{
+  "problemId": "2137876963605037058",
+  "problemTitle": "A+B",
+  "timeLimitMs": 1000,
+  "memoryLimitKb": 262144,
+  "languages": ["cpp", "java", "python", "go"],
+  "cases": [
+    { "seq": 1, "input": "1 2\n", "output": "3\n" },
+    { "seq": 2, "input": "100 200\n", "output": "300\n" }
+  ],
+  "alternateProblems": [
+    {
+      "problemId": "2137876963948969985",
+      "problemTitle": "字符串反转",
+      "timeLimitMs": 1000,
+      "memoryLimitKb": 262144,
+      "note": "样例代码按 A+B 编写。切换到本题时，AC / WA / 行末空格样例会因题面不同而失败。"
+    }
+  ],
+  "samples": [
+    {
+      "id": "cpp-ac",
+      "language": "cpp",
+      "file": "cpp/ac.cpp",
+      "apiVerdict": "AC",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "cpp-wa",
+      "language": "cpp",
+      "file": "cpp/wa.cpp",
+      "apiVerdict": "WA",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "cpp-ce",
+      "language": "cpp",
+      "file": "cpp/ce.cpp",
+      "apiVerdict": "CE",
+      "sandbox": { "compileSuccess": false, "resultsEmpty": true }
+    },
+    {
+      "id": "cpp-tle",
+      "language": "cpp",
+      "file": "cpp/tle.cpp",
+      "apiVerdict": "TLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["TLE"] }
+    },
+    {
+      "id": "cpp-mle",
+      "language": "cpp",
+      "file": "cpp/mle.cpp",
+      "apiVerdict": "MLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["MLE"] }
+    },
+    {
+      "id": "cpp-re",
+      "language": "cpp",
+      "file": "cpp/re.cpp",
+      "apiVerdict": "RE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["RE"] }
+    },
+    {
+      "id": "cpp-ole",
+      "language": "cpp",
+      "file": "cpp/ole.cpp",
+      "apiVerdict": "OLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OLE"] }
+    },
+    {
+      "id": "cpp-trailing-space",
+      "language": "cpp",
+      "file": "cpp/trailing_space.cpp",
+      "apiVerdict": "AC",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "cpp-sleep",
+      "language": "cpp",
+      "file": "cpp/sleep.cpp",
+      "apiVerdict": "TLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["TLE"] }
+    },
+    {
+      "id": "cpp-network",
+      "language": "cpp",
+      "file": "cpp/network.cpp",
+      "apiVerdict": "RE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["RE"] }
+    },
+    {
+      "id": "cpp-shadow",
+      "language": "cpp",
+      "file": "cpp/shadow.cpp",
+      "apiVerdict": "RE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["RE"] }
+    },
+    {
+      "id": "cpp-pids",
+      "language": "cpp",
+      "file": "cpp/pids.cpp",
+      "apiVerdict": "RE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["RE"] }
+    },
+    {
+      "id": "java-ac",
+      "language": "java",
+      "file": "java/ac.java",
+      "apiVerdict": "AC",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "java-wa",
+      "language": "java",
+      "file": "java/wa.java",
+      "apiVerdict": "WA",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "java-ce",
+      "language": "java",
+      "file": "java/ce.java",
+      "apiVerdict": "CE",
+      "sandbox": { "compileSuccess": false, "resultsEmpty": true }
+    },
+    {
+      "id": "java-ce-class",
+      "language": "java",
+      "file": "java/ce_class.java",
+      "apiVerdict": "CE",
+      "sandbox": {
+        "compileSuccess": false,
+        "resultsEmpty": true,
+        "compileMessageContains": "Main"
+      }
+    },
+    {
+      "id": "java-tle",
+      "language": "java",
+      "file": "java/tle.java",
+      "apiVerdict": "TLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["TLE"] }
+    },
+    {
+      "id": "java-mle",
+      "language": "java",
+      "file": "java/mle.java",
+      "apiVerdict": "MLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["MLE"] }
+    },
+    {
+      "id": "java-re",
+      "language": "java",
+      "file": "java/re.java",
+      "apiVerdict": "RE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["RE"] }
+    },
+    {
+      "id": "python-ac",
+      "language": "python",
+      "file": "python/ac.py",
+      "apiVerdict": "AC",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "python-wa",
+      "language": "python",
+      "file": "python/wa.py",
+      "apiVerdict": "WA",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "python-ce",
+      "language": "python",
+      "file": "python/ce.py",
+      "apiVerdict": "CE",
+      "sandbox": { "compileSuccess": false, "resultsEmpty": true }
+    },
+    {
+      "id": "python-tle",
+      "language": "python",
+      "file": "python/tle.py",
+      "apiVerdict": "TLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["TLE"] }
+    },
+    {
+      "id": "python-mle",
+      "language": "python",
+      "file": "python/mle.py",
+      "apiVerdict": "MLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["MLE"] }
+    },
+    {
+      "id": "python-re",
+      "language": "python",
+      "file": "python/re.py",
+      "apiVerdict": "RE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["RE"] }
+    },
+    {
+      "id": "go-ac",
+      "language": "go",
+      "file": "go/ac.go",
+      "apiVerdict": "AC",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "go-wa",
+      "language": "go",
+      "file": "go/wa.go",
+      "apiVerdict": "WA",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["OK", "OK"] }
+    },
+    {
+      "id": "go-ce",
+      "language": "go",
+      "file": "go/ce.go",
+      "apiVerdict": "CE",
+      "sandbox": { "compileSuccess": false, "resultsEmpty": true }
+    },
+    {
+      "id": "go-tle",
+      "language": "go",
+      "file": "go/tle.go",
+      "apiVerdict": "TLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["TLE"] }
+    },
+    {
+      "id": "go-mle",
+      "language": "go",
+      "file": "go/mle.go",
+      "apiVerdict": "MLE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["MLE"] }
+    },
+    {
+      "id": "go-re",
+      "language": "go",
+      "file": "go/re.go",
+      "apiVerdict": "RE",
+      "sandbox": { "compileSuccess": true, "caseStatuses": ["RE"] }
+    }
+  ]
+}
