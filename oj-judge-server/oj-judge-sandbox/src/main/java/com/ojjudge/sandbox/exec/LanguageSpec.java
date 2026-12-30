@@ -77,7 +77,6 @@ public final class LanguageSpec {
                         "-XX:ActiveProcessorCount=1",
                         "-XX:-UsePerfData",
                         "-XX:MaxMetaspaceSize=64m",
-                        "-XX:+ExitOnOutOfMemoryError",
                         "-Dfile.encoding=UTF-8",
                         "-cp",
                         "/workspace",

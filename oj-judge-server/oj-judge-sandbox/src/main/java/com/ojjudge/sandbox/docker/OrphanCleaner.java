@@ -56,13 +56,16 @@ public class OrphanCleaner implements ApplicationRunner {
             if (!"UP".equals(dockerProbe.probe()) && !"IMAGE_MISSING".equals(dockerProbe.probe())) {
                 return;
             }
-            if (startup || startupCleaned.compareAndSet(false, true)) {
+            // 启动清理会重建辅助容器并删除本实例全部工作目录，只能执行一次。
+            // ApplicationRunner 传入 startup=true 时也必须置位，否则首次定时清理会再次走启动分支。
+            if (startup || !startupCleaned.get()) {
                 removeOwnedContainers(true);
                 workspace.resetHelper();
                 if ("UP".equals(dockerProbe.probe())) {
                     workspace.ensureHelper();
                     removeWorkDirs(true);
                 }
+                startupCleaned.set(true);
                 return;
             }
             removeOwnedContainers(false);

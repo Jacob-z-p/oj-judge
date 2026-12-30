@@ -27,7 +27,12 @@ import org.springframework.test.web.servlet.MockMvc;
  *
  * @author jacobzp
  */
-@SpringBootTest(properties = "spring.task.scheduling.enabled=false")
+@SpringBootTest(
+        properties = {
+            "spring.task.scheduling.enabled=false",
+            "sandbox.instance-id=unit",
+            "sandbox.volume=oj-judge-sandbox-work-unit"
+        })
 @AutoConfigureMockMvc
 class ExecuteControllerTest {
 

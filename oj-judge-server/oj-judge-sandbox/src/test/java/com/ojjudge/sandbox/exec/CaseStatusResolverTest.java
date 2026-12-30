@@ -44,6 +44,27 @@ class CaseStatusResolverTest {
     }
 
     @Test
+    void mapsJavaRuntimeExceptionToRe() {
+        RunnerStats stats = stats(10, 36000, 1, false, false, false, false);
+        assertEquals(
+                CaseExecStatus.RE,
+                CaseStatusResolver.resolve(
+                        JudgeLanguage.java,
+                        stats,
+                        1000,
+                        262144 + 65536,
+                        "Exception in thread \"main\" java.lang.RuntimeException: boom"));
+    }
+
+    @Test
+    void mapsJavaExitWithoutOomStderrToRe() {
+        RunnerStats stats = stats(10, 36000, 3, false, false, false, false);
+        assertEquals(
+                CaseExecStatus.RE,
+                CaseStatusResolver.resolve(JudgeLanguage.java, stats, 1000, 262144 + 65536, ""));
+    }
+
+    @Test
     void mapsOutputExceededToOle() {
         RunnerStats stats = stats(10, 2048, 0, false, false, true, false);
         assertEquals(

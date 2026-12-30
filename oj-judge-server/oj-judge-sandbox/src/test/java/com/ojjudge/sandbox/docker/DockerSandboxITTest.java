@@ -30,7 +30,12 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * @author jacobzp
  */
-@SpringBootTest
+@SpringBootTest(
+        properties = {
+            "sandbox.instance-id=it",
+            "sandbox.volume=oj-judge-sandbox-work-it",
+            "spring.task.scheduling.enabled=false"
+        })
 @AutoConfigureMockMvc
 @EnabledIfEnvironmentVariable(named = "OJ_DOCKER_IT", matches = "true")
 class DockerSandboxITTest {
@@ -260,6 +265,47 @@ class DockerSandboxITTest {
         JsonNode body = execute("python", "def (\n", "");
         assertFalse(body.path("compile").path("success").asBoolean());
         assertEquals(0, body.path("results").size());
+    }
+
+    @Test
+    void javaHeapOverflowIsMemoryLimit() throws Exception {
+        JsonNode body =
+                execute(
+                        "java",
+                        """
+                        public class Main {
+                          public static void main(String[] args) {
+                            byte[] data = new byte[300 * 1024 * 1024];
+                            data[0] = 1;
+                            System.out.println(data.length);
+                          }
+                        }
+                        """,
+                        "");
+        assertTrue(body.path("compile").path("success").asBoolean());
+        assertEquals("MLE", body.path("results").get(0).path("status").asText());
+        assertTrue(
+                body.path("results").get(0).path("stderr").asText().contains("OutOfMemoryError")
+                        || body.path("results").get(0).path("memoryUsedKb").asInt() > 0);
+        assertNoLeftovers();
+    }
+
+    @Test
+    void javaRuntimeExceptionIsRuntimeError() throws Exception {
+        JsonNode body =
+                execute(
+                        "java",
+                        """
+                        public class Main {
+                          public static void main(String[] args) {
+                            throw new RuntimeException("intentional runtime error");
+                          }
+                        }
+                        """,
+                        "");
+        assertTrue(body.path("compile").path("success").asBoolean());
+        assertEquals("RE", body.path("results").get(0).path("status").asText());
+        assertNoLeftovers();
     }
 
     private JsonNode execute(String language, String code, String input) throws Exception {

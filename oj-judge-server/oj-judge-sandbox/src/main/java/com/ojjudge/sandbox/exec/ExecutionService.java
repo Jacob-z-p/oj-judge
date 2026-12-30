@@ -167,7 +167,7 @@ public class ExecutionService {
                                 docker.volumeMount(execId + "/cio", "/io", false)),
                         memory,
                         128L,
-                        "rw,nosuid,nodev,size=256m",
+                        "rw,nosuid,nodev,exec,size=256m",
                         compileUlimits(),
                         true);
         return docker.createAndStart(spec);

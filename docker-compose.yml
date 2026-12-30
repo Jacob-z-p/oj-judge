@@ -143,6 +143,8 @@ services:
       SPRING_PROFILES_ACTIVE: sandbox
       SANDBOX_PORT: 8090
       SERVER_PORT: 8090
+      # 容器内必须监听所有网卡，宿主机映射仍只绑定 127.0.0.1。
+      SANDBOX_BIND_ADDRESS: 0.0.0.0
       TZ: Asia/Shanghai
       DOCKER_HOST: unix:///var/run/docker.sock
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
