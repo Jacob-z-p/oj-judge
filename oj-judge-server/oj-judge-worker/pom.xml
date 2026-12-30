@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  判题 Worker 进程。P0 骨架：精简 Web 与 Actuator，无队列消费者。
+  判题 Worker 进程：消费 Redis Stream，调用沙箱并回写结果。
   作者：jacobzp
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -17,7 +17,7 @@
   <artifactId>oj-judge-worker</artifactId>
   <packaging>jar</packaging>
   <name>oj-judge-worker</name>
-  <description>Judge worker process. P0 skeleton: thin Web + Actuator, no queue consumer.</description>
+  <description>Judge worker process: consume Redis Stream, call sandbox, and write results.</description>
 
   <dependencies>
     <dependency>
@@ -48,6 +48,16 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-redis</artifactId>
+    </dependency>
+    <!-- Boot 4 中 RestClient.Builder 的自动配置在独立 starter 里 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-restclient</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 
