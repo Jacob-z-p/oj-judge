@@ -22,6 +22,14 @@ class LanguageSpecTest {
     }
 
     @Test
+    void cppAndGoRequireExecutableArtifact() {
+        assertTrue(LanguageSpec.requiresExecutableArtifact(JudgeLanguage.cpp));
+        assertTrue(LanguageSpec.requiresExecutableArtifact(JudgeLanguage.go));
+        assertFalse(LanguageSpec.requiresExecutableArtifact(JudgeLanguage.java));
+        assertFalse(LanguageSpec.requiresExecutableArtifact(JudgeLanguage.python));
+    }
+
+    @Test
     void javaOutOfMemoryIsMemorySignal() {
         assertTrue(
                 LanguageSpec.memorySignal(

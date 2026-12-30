@@ -30,6 +30,11 @@ public final class LanguageSpec {
         };
     }
 
+    /** C++ / Go 的运行命令直接执行产物，产物必须带可执行位。 */
+    public static boolean requiresExecutableArtifact(JudgeLanguage language) {
+        return language == JudgeLanguage.cpp || language == JudgeLanguage.go;
+    }
+
     public static String[] compileCommand(JudgeLanguage language) {
         return switch (language) {
             case cpp ->

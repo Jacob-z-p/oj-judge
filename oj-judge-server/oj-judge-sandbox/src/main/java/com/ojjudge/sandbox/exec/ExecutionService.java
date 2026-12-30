@@ -249,11 +249,16 @@ public class ExecutionService {
         if (stats.exitCodeOrZero() != 0) {
             return CompileOutcome.fail(prefix("编译失败", message));
         }
-        if (!workspace.artifactExists(execId, LanguageSpec.artifactFile(request.language()))) {
+        String artifact = LanguageSpec.artifactFile(request.language());
+        if (!workspace.artifactExists(execId, artifact)) {
             if (request.language() == JudgeLanguage.java) {
                 return CompileOutcome.fail("类名必须为 Main，且不能声明 package");
             }
             return CompileOutcome.fail(prefix("编译失败", message));
+        }
+        if (LanguageSpec.requiresExecutableArtifact(request.language())
+                && !workspace.artifactExecutable(execId, artifact)) {
+            return CompileOutcome.fail(prefix("编译失败", "未生成可执行文件"));
         }
         return CompileOutcome.ok();
     }

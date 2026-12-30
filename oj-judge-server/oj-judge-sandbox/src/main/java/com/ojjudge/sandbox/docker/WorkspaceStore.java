@@ -104,6 +104,12 @@ public class WorkspaceStore {
         return outcome.exitCode() == 0;
     }
 
+    public boolean artifactExecutable(String execId, String fileName) {
+        DockerGateway.ExecOutcome outcome =
+                helperExecAllowFail("test", "-x", "/data/" + execId + "/box/" + fileName);
+        return outcome.exitCode() == 0;
+    }
+
     public byte[] readIoFile(String execId, String fileName, int maxBytes) {
         try (InputStream tar =
                 docker.copyFromContainer(

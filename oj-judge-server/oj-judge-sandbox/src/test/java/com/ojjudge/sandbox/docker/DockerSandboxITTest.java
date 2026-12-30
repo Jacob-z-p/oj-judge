@@ -268,6 +268,14 @@ class DockerSandboxITTest {
     }
 
     @Test
+    void goNonMainPackageIsCompileError() throws Exception {
+        JsonNode body = execute("go", "package foo\nfunc Hello() {}\n", "");
+        assertFalse(body.path("compile").path("success").asBoolean());
+        assertEquals(0, body.path("results").size());
+        assertTrue(body.path("compile").path("message").asText().contains("编译失败"));
+    }
+
+    @Test
     void javaHeapOverflowIsMemoryLimit() throws Exception {
         JsonNode body =
                 execute(
