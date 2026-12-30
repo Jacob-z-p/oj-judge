@@ -9,10 +9,12 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * 将异常映射为统一的 {@link Result} 信封。
@@ -66,6 +68,22 @@ public class GlobalExceptionHandler {
         log.warn("Constraint violation: {}", message);
         return ResponseEntity.status(ErrorCode.BAD_REQUEST.getHttpStatus())
                 .body(Result.fail(ErrorCode.BAD_REQUEST, message));
+    }
+
+    /** JSON 无法解析或类型不匹配时返回 400。不回显、不记录原始请求内容。 */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Result<Void>> handleUnreadable(HttpMessageNotReadableException ex) {
+        log.warn("Unreadable request body: {}", ex.getClass().getSimpleName());
+        return ResponseEntity.status(ErrorCode.BAD_REQUEST.getHttpStatus())
+                .body(Result.fail(ErrorCode.BAD_REQUEST));
+    }
+
+    /** 路径或查询参数类型不匹配时返回 400。不回显原始参数值。 */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Result<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        log.warn("Request parameter type mismatch: {}", ex.getClass().getSimpleName());
+        return ResponseEntity.status(ErrorCode.BAD_REQUEST.getHttpStatus())
+                .body(Result.fail(ErrorCode.BAD_REQUEST));
     }
 
     @ExceptionHandler(Exception.class)
