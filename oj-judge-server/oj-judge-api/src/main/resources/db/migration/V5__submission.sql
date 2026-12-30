@@ -1,0 +1,28 @@
+-- 提交表。作者：jacobzp
+CREATE TABLE submission (
+  id BIGINT NOT NULL COMMENT '主键，雪花 ID',
+  problem_id BIGINT NOT NULL COMMENT '题目 ID',
+  user_id BIGINT NOT NULL COMMENT '用户 ID',
+  language VARCHAR(16) NOT NULL COMMENT '语言：cpp / java / python / go',
+  code MEDIUMTEXT NOT NULL COMMENT '源代码，最大 64KB',
+  status VARCHAR(16) NOT NULL COMMENT '流程状态：PENDING / JUDGING / FINISHED / FAILED',
+  verdict VARCHAR(16) NULL COMMENT '判题结论，未完成时为空',
+  time_used_ms INT NULL COMMENT '各用例最大耗时，毫秒',
+  memory_used_kb INT NULL COMMENT '各用例最大内存，KB',
+  failed_case_seq INT NULL COMMENT '首个失败用例序号',
+  message VARCHAR(512) NULL COMMENT '错误摘要',
+  judge_info JSON NULL COMMENT '判题详情，不含用例输入输出',
+  retry_count INT NOT NULL DEFAULT 0 COMMENT '已重试次数',
+  dispatch_at DATETIME(3) NOT NULL COMMENT 'PENDING 状态下一次由 Worker 投递的时间',
+  claimed_at DATETIME(3) NULL COMMENT '本次领取时间',
+  lease_token CHAR(32) NULL COMMENT '本次领取的租约令牌',
+  created_at DATETIME(3) NOT NULL COMMENT '提交时间',
+  judged_at DATETIME(3) NULL COMMENT '判题完成时间',
+  PRIMARY KEY (id),
+  KEY idx_user_created (user_id, created_at),
+  KEY idx_problem_created (problem_id, created_at),
+  KEY idx_status_created (status, created_at),
+  KEY idx_user_problem (user_id, problem_id),
+  KEY idx_status_dispatch (status, dispatch_at),
+  KEY idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='提交表';

@@ -1,5 +1,6 @@
 package com.ojjudge.api.dto;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -27,5 +28,24 @@ class SnowflakeIdJsonTest {
         profile.setUsername("alice");
         String json = mapper.writeValueAsString(profile);
         assertTrue(json.contains("\"id\":\"2137876021975535618\""), json);
+    }
+
+    @Test
+    void submissionIdSerializesAsString() throws Exception {
+        String json =
+                mapper.writeValueAsString(
+                        new SubmissionCreateResponse(2137876963605037058L, "PENDING"));
+        assertTrue(json.contains("\"submissionId\":\"2137876963605037058\""), json);
+    }
+
+    @Test
+    void publicDetailOmitsNullControlledFields() throws Exception {
+        SubmissionDetailResponse detail = new SubmissionDetailResponse();
+        detail.setId(3001L);
+        detail.setAccess("PUBLIC");
+        String json = mapper.writeValueAsString(detail);
+        assertTrue(json.contains("\"access\":\"PUBLIC\""), json);
+        assertFalse(json.contains("\"code\""), json);
+        assertFalse(json.contains("judgeInfo"), json);
     }
 }

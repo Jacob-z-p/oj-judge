@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class DefaultSecretWarning implements ApplicationRunner {
 
     static final String PLACEHOLDER = "CHANGE_ME_IN_ENV";
+    static final String DEV_INTERNAL_TOKEN = "dev_internal_token_change_me";
     static final String DEV_JWT_SECRET = "dev_jwt_secret_change_me_32bytes";
     static final String LEGACY_DEV_JWT_SECRET = "dev_jwt_secret_change_me";
     static final String DEV_ADMIN_PASSWORD = "admin_change_me";
@@ -28,7 +29,7 @@ public class DefaultSecretWarning implements ApplicationRunner {
 
     public DefaultSecretWarning(
             @Value("${jwt.secret:CHANGE_ME_IN_ENV}") String jwtSecret,
-            @Value("${internal.token:CHANGE_ME_IN_ENV}") String internalToken,
+            @Value("${internal.token:dev_internal_token_change_me}") String internalToken,
             @Value("${oj.admin.password:admin_change_me}") String adminPassword) {
         this.jwtSecret = jwtSecret;
         this.internalToken = internalToken;
@@ -49,6 +50,7 @@ public class DefaultSecretWarning implements ApplicationRunner {
         return value == null
                 || value.isBlank()
                 || PLACEHOLDER.equals(value)
+                || DEV_INTERNAL_TOKEN.equals(value)
                 || DEV_JWT_SECRET.equals(value)
                 || LEGACY_DEV_JWT_SECRET.equals(value);
     }
