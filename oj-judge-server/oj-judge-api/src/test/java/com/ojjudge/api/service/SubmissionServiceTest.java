@@ -19,6 +19,7 @@ import com.ojjudge.api.entity.ProblemEntity;
 import com.ojjudge.api.entity.SubmissionEntity;
 import com.ojjudge.api.mapper.ProblemMapper;
 import com.ojjudge.api.mapper.SubmissionMapper;
+import com.ojjudge.api.mapper.UserMapper;
 import com.ojjudge.api.security.AuthUser;
 import com.ojjudge.common.error.BizException;
 import com.ojjudge.common.error.ErrorCode;
@@ -29,7 +30,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 提交校验、落库与详情可见性。
@@ -41,8 +41,8 @@ class SubmissionServiceTest {
 
     @Mock private SubmissionMapper submissionMapper;
     @Mock private ProblemMapper problemMapper;
+    @Mock private UserMapper userMapper;
     @Mock private JudgeQueueProducer judgeQueueProducer;
-    @Mock private JdbcTemplate jdbcTemplate;
 
     private SubmissionService submissionService;
 
@@ -50,7 +50,7 @@ class SubmissionServiceTest {
     void setUp() {
         submissionService =
                 new SubmissionService(
-                        submissionMapper, problemMapper, judgeQueueProducer, jdbcTemplate);
+                        submissionMapper, problemMapper, userMapper, judgeQueueProducer);
     }
 
     @Test

@@ -57,4 +57,21 @@ public class ProblemRepository {
                                 rs.getString("output_data")),
                 problemId);
     }
+
+    /**
+     * 累加题目提交数与通过数。不修改 {@code updated_at}。
+     *
+     * @param problemId 题目 ID
+     * @param acceptDelta AC 时为 1，否则为 0
+     */
+    public void incrementFinishedStats(long problemId, int acceptDelta) {
+        jdbcTemplate.update(
+                """
+                UPDATE problem
+                SET submit_count = submit_count + 1, accept_count = accept_count + ?
+                WHERE id = ?
+                """,
+                acceptDelta,
+                problemId);
+    }
 }

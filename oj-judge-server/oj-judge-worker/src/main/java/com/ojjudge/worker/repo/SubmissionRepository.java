@@ -1,5 +1,6 @@
 package com.ojjudge.worker.repo;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -97,7 +98,7 @@ public class SubmissionRepository {
      * @param judgedAt 完成时间，由应用写入
      * @return 更新成功时为 {@code true}
      */
-    public boolean markFailed(long id, String leaseToken, java.time.LocalDateTime judgedAt) {
+    public boolean markFailed(long id, String leaseToken, LocalDateTime judgedAt) {
         int updated =
                 jdbcTemplate.update(
                         """
@@ -111,6 +112,49 @@ public class SubmissionRepository {
                         id,
                         leaseToken);
         return updated == 1;
+    }
+
+    /**
+     * 仅当仍为 {@code JUDGING} 且租约匹配时回写 {@code FINISHED} 结果，并清空租约。
+     *
+     * @param id 提交 ID
+     * @param leaseToken 当前租约
+     * @param verdict 判定结论
+     * @param timeUsedMs 耗时，可空
+     * @param memoryUsedKb 内存，可空
+     * @param failedCaseSeq 首个失败用例序号，可空
+     * @param message 错误摘要，可空
+     * @param judgeInfoJson {@code judge_info} JSON 文本
+     * @param judgedAt 完成时间，由应用写入
+     * @return 影响行数
+     */
+    public int finishJudging(
+            long id,
+            String leaseToken,
+            String verdict,
+            Integer timeUsedMs,
+            Integer memoryUsedKb,
+            Integer failedCaseSeq,
+            String message,
+            String judgeInfoJson,
+            LocalDateTime judgedAt) {
+        return jdbcTemplate.update(
+                """
+                UPDATE submission
+                SET status = 'FINISHED', verdict = ?, time_used_ms = ?, memory_used_kb = ?,
+                    failed_case_seq = ?, message = ?, judge_info = CAST(? AS JSON),
+                    judged_at = ?, lease_token = NULL
+                WHERE id = ? AND status = 'JUDGING' AND lease_token = ?
+                """,
+                verdict,
+                timeUsedMs,
+                memoryUsedKb,
+                failedCaseSeq,
+                message,
+                judgeInfoJson,
+                judgedAt,
+                id,
+                leaseToken);
     }
 
     /**

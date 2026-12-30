@@ -1,11 +1,14 @@
 package com.ojjudge.worker.judge;
 
 import com.ojjudge.common.enums.Verdict;
+import com.ojjudge.worker.repo.ProblemAcceptRepository;
+import com.ojjudge.worker.repo.ProblemRepository;
+import com.ojjudge.worker.repo.SubmissionRepository;
+import com.ojjudge.worker.repo.UserRepository;
 import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.core.JacksonException;
@@ -16,20 +19,29 @@ import tools.jackson.databind.ObjectMapper;
  *
  * @author jacobzp
  */
-@Repository
+@Component
 public class JudgeResultWriter {
 
     private static final Logger log = LoggerFactory.getLogger(JudgeResultWriter.class);
 
-    private final JdbcTemplate jdbcTemplate;
+    private final SubmissionRepository submissionRepository;
+    private final ProblemRepository problemRepository;
+    private final UserRepository userRepository;
+    private final ProblemAcceptRepository problemAcceptRepository;
     private final TransactionTemplate transactionTemplate;
     private final ObjectMapper objectMapper;
 
     public JudgeResultWriter(
-            JdbcTemplate jdbcTemplate,
+            SubmissionRepository submissionRepository,
+            ProblemRepository problemRepository,
+            UserRepository userRepository,
+            ProblemAcceptRepository problemAcceptRepository,
             PlatformTransactionManager transactionManager,
             ObjectMapper objectMapper) {
-        this.jdbcTemplate = jdbcTemplate;
+        this.submissionRepository = submissionRepository;
+        this.problemRepository = problemRepository;
+        this.userRepository = userRepository;
+        this.problemAcceptRepository = problemAcceptRepository;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.objectMapper = objectMapper;
     }
@@ -64,52 +76,29 @@ public class JudgeResultWriter {
             JudgeOutcome outcome) {
         String judgeInfoJson = toJson(outcome);
         int updated =
-                jdbcTemplate.update(
-                        """
-                        UPDATE submission
-                        SET status = 'FINISHED', verdict = ?, time_used_ms = ?, memory_used_kb = ?,
-                            failed_case_seq = ?, message = ?, judge_info = CAST(? AS JSON),
-                            judged_at = ?, lease_token = NULL
-                        WHERE id = ? AND status = 'JUDGING' AND lease_token = ?
-                        """,
+                submissionRepository.finishJudging(
+                        submissionId,
+                        leaseToken,
                         outcome.verdict().name(),
                         outcome.timeUsedMs(),
                         outcome.memoryUsedKb(),
                         outcome.failedCaseSeq(),
                         outcome.message(),
                         judgeInfoJson,
-                        LocalDateTime.now(),
-                        submissionId,
-                        leaseToken);
+                        LocalDateTime.now());
         if (updated == 0) {
             log.info("Skip statistics because lease write missed");
             return false;
         }
 
         int acceptDelta = outcome.verdict() == Verdict.AC ? 1 : 0;
-        jdbcTemplate.update(
-                """
-                UPDATE problem
-                SET submit_count = submit_count + 1, accept_count = accept_count + ?
-                WHERE id = ?
-                """,
-                acceptDelta,
-                problemId);
-        jdbcTemplate.update(
-                "UPDATE `user` SET submit_count = submit_count + 1 WHERE id = ?", userId);
+        problemRepository.incrementFinishedStats(problemId, acceptDelta);
+        userRepository.incrementSubmitCount(userId);
         if (outcome.verdict() == Verdict.AC) {
             int inserted =
-                    jdbcTemplate.update(
-                            """
-                            INSERT IGNORE INTO problem_accept (user_id, problem_id, first_accepted_at)
-                            VALUES (?, ?, ?)
-                            """,
-                            userId,
-                            problemId,
-                            LocalDateTime.now());
+                    problemAcceptRepository.insertIgnore(userId, problemId, LocalDateTime.now());
             if (inserted == 1) {
-                jdbcTemplate.update(
-                        "UPDATE `user` SET solved_count = solved_count + 1 WHERE id = ?", userId);
+                userRepository.incrementSolvedCount(userId);
             }
         }
         return true;

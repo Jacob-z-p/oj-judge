@@ -9,8 +9,10 @@ import com.ojjudge.api.dto.SubmissionDetailResponse;
 import com.ojjudge.api.dto.SubmissionListItem;
 import com.ojjudge.api.entity.ProblemEntity;
 import com.ojjudge.api.entity.SubmissionEntity;
+import com.ojjudge.api.entity.UserEntity;
 import com.ojjudge.api.mapper.ProblemMapper;
 import com.ojjudge.api.mapper.SubmissionMapper;
+import com.ojjudge.api.mapper.UserMapper;
 import com.ojjudge.api.security.AuthUser;
 import com.ojjudge.common.api.PageResult;
 import com.ojjudge.common.enums.JudgeLanguage;
@@ -30,7 +32,6 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -49,18 +50,18 @@ public class SubmissionService {
 
     private final SubmissionMapper submissionMapper;
     private final ProblemMapper problemMapper;
+    private final UserMapper userMapper;
     private final JudgeQueueProducer judgeQueueProducer;
-    private final JdbcTemplate jdbcTemplate;
 
     public SubmissionService(
             SubmissionMapper submissionMapper,
             ProblemMapper problemMapper,
-            JudgeQueueProducer judgeQueueProducer,
-            JdbcTemplate jdbcTemplate) {
+            UserMapper userMapper,
+            JudgeQueueProducer judgeQueueProducer) {
         this.submissionMapper = submissionMapper;
         this.problemMapper = problemMapper;
+        this.userMapper = userMapper;
         this.judgeQueueProducer = judgeQueueProducer;
-        this.jdbcTemplate = jdbcTemplate;
     }
 
     /**
@@ -309,14 +310,9 @@ public class SubmissionService {
         if (unique.isEmpty()) {
             return titles;
         }
-        String sql =
-                "SELECT id, title FROM problem WHERE id IN (" + placeholders(unique.size()) + ")";
-        jdbcTemplate.query(
-                sql,
-                rs -> {
-                    titles.put(rs.getLong("id"), rs.getString("title"));
-                },
-                unique.toArray());
+        for (ProblemEntity problem : problemMapper.selectTitlesIncludingDeleted(unique)) {
+            titles.put(problem.getId(), problem.getTitle());
+        }
         return titles;
     }
 
@@ -326,28 +322,14 @@ public class SubmissionService {
         if (unique.isEmpty()) {
             return users;
         }
-        String sql =
-                "SELECT id, username, nickname FROM `user` WHERE id IN ("
-                        + placeholders(unique.size())
-                        + ")";
-        jdbcTemplate.query(
-                sql,
-                rs -> {
-                    users.put(
-                            rs.getLong("id"),
-                            new UserBrief(rs.getString("username"), rs.getString("nickname")));
-                },
-                unique.toArray());
+        for (UserEntity user : userMapper.selectBriefsIncludingDeleted(unique)) {
+            users.put(user.getId(), new UserBrief(user.getUsername(), user.getNickname()));
+        }
         return users;
     }
 
     private Long findUserIdByUsername(String username) {
-        List<Long> ids =
-                jdbcTemplate.query(
-                        "SELECT id FROM `user` WHERE username = ? LIMIT 1",
-                        (rs, rowNum) -> rs.getLong("id"),
-                        username);
-        return ids.isEmpty() ? null : ids.get(0);
+        return userMapper.selectIdByUsernameIncludingDeleted(username);
     }
 
     private static List<Long> problemIds(List<SubmissionEntity> records) {
@@ -378,17 +360,6 @@ public class SubmissionService {
             }
         }
         return result;
-    }
-
-    private static String placeholders(int count) {
-        StringBuilder builder = new StringBuilder();
-        for (int i = 0; i < count; i++) {
-            if (i > 0) {
-                builder.append(',');
-            }
-            builder.append('?');
-        }
-        return builder.toString();
     }
 
     private record UserBrief(String username, String nickname) {}
