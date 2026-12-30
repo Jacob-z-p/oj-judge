@@ -1,0 +1,3 @@
+# 保证 deploy/ 下文本以 LF 检出，避免 Windows CRLF 导致镜像内脚本失败。
+# 作者：jacobzp
+deploy/** text eol=lf
