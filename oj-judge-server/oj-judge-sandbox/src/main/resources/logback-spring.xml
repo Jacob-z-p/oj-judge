@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Sandbox 日志：控制台输出并带上 traceId。作者：jacobzp -->
+<!-- Sandbox 日志：控制台输出并带上 traceId 与 submissionId。作者：jacobzp -->
 <configuration>
-  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-    <encoder>
-      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [%X{traceId}] - %msg%n</pattern>
-    </encoder>
-  </appender>
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+  <property
+      name="CONSOLE_LOG_PATTERN"
+      value="%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [%X{traceId:-}] [%X{submissionId:-}] --- [%t] %-40.40logger{39} : %m%n"/>
+  <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
   <root level="INFO">
     <appender-ref ref="CONSOLE"/>
   </root>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  隔离执行服务。P0 仅暴露 GET /health。
+  隔离执行服务。在 Docker 中编译并运行用户代码。
   作者：jacobzp
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -17,12 +17,22 @@
   <artifactId>oj-judge-sandbox</artifactId>
   <packaging>jar</packaging>
   <name>oj-judge-sandbox</name>
-  <description>Isolated execution service. P0 exposes GET /health only.</description>
+  <description>Isolated execution service. Compiles and runs untrusted code in Docker.</description>
 
   <dependencies>
     <dependency>
       <groupId>com.ojjudge</groupId>
       <artifactId>oj-judge-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.github.docker-java</groupId>
+      <artifactId>docker-java-core</artifactId>
+      <version>${docker-java.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.github.docker-java</groupId>
+      <artifactId>docker-java-transport-zerodep</artifactId>
+      <version>${docker-java.version}</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>

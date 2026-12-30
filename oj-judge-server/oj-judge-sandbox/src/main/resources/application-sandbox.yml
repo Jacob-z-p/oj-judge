@@ -1,4 +1,16 @@
 # 作者：jacobzp
-# P0 读取 INTERNAL_TOKEN，供后续 Worker 调用 Sandbox 使用。当前不做请求校验。
+# P2 沙箱执行配置。INTERNAL_TOKEN 不能为空。
 internal:
-  token: ${INTERNAL_TOKEN:CHANGE_ME_IN_ENV}
+  token: ${INTERNAL_TOKEN:dev_internal_token_change_me}
+
+sandbox:
+  image: ${SANDBOX_RUNTIME_IMAGE:oj-judge/runtime:1.0}
+  volume: ${SANDBOX_WORK_VOLUME:oj-judge-sandbox-work}
+  instance-id: ${SANDBOX_INSTANCE_ID:default}
+  docker-api-version: "1.45"
+  concurrency: ${SANDBOX_CONCURRENCY:2}
+  acquire-timeout: 5s
+  total-timeout: 180s
+  compile-cpu-limit: 20s
+  compile-wall-limit: 30s
+  compile-memory-mb: 768
