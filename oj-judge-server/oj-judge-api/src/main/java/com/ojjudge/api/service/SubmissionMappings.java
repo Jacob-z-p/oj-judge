@@ -51,6 +51,7 @@ final class SubmissionMappings {
     static SubmissionDetailResponse toDetail(
             SubmissionEntity entity, String problemTitle, String nickname, String access) {
         SubmissionDetailResponse response = new SubmissionDetailResponse();
+        // 一定要设置的信息
         response.setId(entity.getId());
         response.setProblemId(entity.getProblemId());
         response.setProblemTitle(problemTitle);
@@ -68,15 +69,17 @@ final class SubmissionMappings {
         boolean ownerOrAdmin =
                 SubmissionRules.ACCESS_OWNER.equals(access)
                         || SubmissionRules.ACCESS_ADMIN.equals(access);
+        // 如果是管理员或自己的提交
         if (ownerOrAdmin) {
-            response.setCode(entity.getCode());
-            response.setMessage(entity.getMessage());
-            response.setCompileMessage(compileMessage(entity.getJudgeInfo()));
+            response.setCode(entity.getCode()); // code
+            response.setMessage(entity.getMessage()); // 提交信息
+            response.setCompileMessage(compileMessage(entity.getJudgeInfo())); // 编译信息
         }
+        // 如果是管理员
         if (SubmissionRules.ACCESS_ADMIN.equals(access)) {
-            response.setFailedCaseSeq(entity.getFailedCaseSeq());
-            response.setRetryCount(entity.getRetryCount());
-            response.setJudgeInfo(entity.getJudgeInfo());
+            response.setFailedCaseSeq(entity.getFailedCaseSeq()); // 首个失败的测试用例序号
+            response.setRetryCount(entity.getRetryCount()); // 判题任务重试次数
+            response.setJudgeInfo(entity.getJudgeInfo()); // 详细判题信息
         }
         return response;
     }

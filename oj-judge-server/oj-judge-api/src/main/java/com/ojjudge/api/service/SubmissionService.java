@@ -234,17 +234,20 @@ public class SubmissionService {
     /** 提交详情。他人仅在题目仍公开时可见，且看不到代码与错误摘要。 */
     @Transactional(readOnly = true)
     public SubmissionDetailResponse getDetail(AuthUser user, long id) {
+        // 根据id获取提交的信息
         SubmissionEntity entity = submissionMapper.selectById(id);
         if (entity == null) {
             throw new BizException(ErrorCode.NOT_FOUND);
         }
 
+        // 校验提交者
         boolean admin = SubmissionRules.isAdmin(user.getRole());
         boolean owner = user.getId() != null && user.getId().equals(entity.getUserId());
         if (!admin && !owner && !isProblemPubliclyVisible(entity.getProblemId())) {
             throw new BizException(ErrorCode.NOT_FOUND);
         }
 
+        // 获取提交者
         String access;
         if (admin) {
             access = SubmissionRules.ACCESS_ADMIN;
